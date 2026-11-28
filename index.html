@@ -116,7 +116,7 @@ header .in{position:relative}#setBox{position:absolute;right:14px;top:46px;z-ind
 <section id="lab"><h2>Формула қайдан шықты?</h2>
 <div class="row" id="shapeBtns"></div>
 <div class="card"><div id="labSvg"></div><p id="labTx" style="min-height:52px"></p><div class="f" id="labF"></div>
-<div class="row"><button id="prev">← Артқа</button><button id="next" class="pri">Келесі қадам →</button><button id="rep">Қайта ойнату</button><button id="act" style="display:none">Өзің жасап көр</button><span class="mu" id="stepN"></span></div></div></section>
+<div class="row"><button id="prev" style="display:none">← Артқа</button><button id="next" class="pri" style="display:none">Келесі қадам →</button><button id="rep">Қайта ойнату</button><button id="act" style="display:none">Өзің жасап көр</button><span class="mu" id="stepN"></span></div></div></section>
 
 <section id="play"><h2>Өзің жасап көр</h2>
 <div class="row" id="playBtns"></div>
@@ -131,6 +131,7 @@ header .in{position:relative}#setBox{position:absolute;right:14px;top:46px;z-ind
 <section id='match'><h2>Формуланы сәйкестендір</h2><p class='mu'>Әр фигураға оның формуласын тап: сол жақтан фигураны, оң жақтан формуланы таңда.</p><div class='row'><button class='pri' onclick='NEW.match()'>Жаңа ойын</button></div><div id='matchBox'></div></section>
 <section id="blitz"><h2>Сайыс</h2><p class="mu">60 секундта неше есеп шығара аласың?</p><div class="row"><button class="pri" onclick="blitzStart()">Бастау</button></div><div id="blitzBox"></div></section>
 <section id="video"><h2>Видеосабақтар</h2><p class="mu">Тақырыпты таңда, сабақты көр, сосын сол тақырып бойынша жаттық.</p><div class="row" id="vTopics"></div><p class="mu" id="vCount"></p><div class="vgrid" id="vList"></div><div id="vAdmin"></div></section>
+<section id="books"><h2>Кітаптар</h2><p class="mu">Мұғалім ұсынған оқулықтар мен оқу материалдары.</p><div id="bkList"></div><div id="bkAdmin"></div></section>
 <section id="build"><h2>Тапсырма құрастыру</h2><div id="buildBox"></div></section>
 <section id="tai"><h2>Мұғалімнің AI көмекшісі</h2><p class="mu" id="taiMode"></p><div class="row"><label class="mu">Тақырып <select id="taiTopic"></select></label></div><div class="row" id="taiChips"></div><div class="card"><div id="taiChat" aria-live="polite"></div><form class="row" id="taiForm"><input type="text" id="taiIn" style="flex:1;min-width:160px;width:auto" placeholder="Мысалы: трапециядан 5 сұрақ құрастыр"><button type="button" class="pri" id="taiGo">Жіберу</button></form></div></section>
 <section id="journal"><h2>Оқушылар журналы</h2><div id="classBox"></div><div id="journalBox"></div></section>
@@ -313,15 +314,15 @@ function G_comp(){const A=ri(6,12),Bb=ri(5,9),C=ri(2,A-3),Dd=ri(2,Bb-2),s=14,ox=
  const c=A*Bb-C*Dd;let w=[...new Set([A*Bb+C*Dd,(A-C)*(Bb-Dd)].filter(x=>x!==c))];while(w.length<2)w.push(c+ri(2,6));
  return mkQ(`Үлкен тіктөртбұрыштан (${A} × ${Bb}) бұрышындағы ${C} × ${Dd} тіктөртбұрыш қиып алынды. Қалған фигураның ауданы?<svg viewBox="0 0 ${A*s+20} ${Bb*s+20}" style="width:${A*s+20}px;max-width:100%;margin:8px 0">${P(p,B)}</svg>`,fmt(c),w.slice(0,2).map(fmt),`${A} · ${Bb} − ${C} · ${Dd} = ${A*Bb} − ${C*Dd} = ${c}.`)}
 function genQuiz(){const it=[];for(let i=0;i<cfg.n;i++){const l=cfg.lvl||ri(1,6),f=LG[l][ri(0,LG[l].length-1)],x=f();x.l=l;it.push(x)}return it}
-function note(){document.querySelectorAll('.seedn').forEach(e=>e.textContent=cfg.seed?`Тапсырма коды: ${cfg.seed}. Бір код бойынша тапсырмалар әрдайым бірдей.`:'')}
+function note(){document.querySelectorAll('.seedn').forEach(e=>e.textContent=cfg.seed?`Код: ${wsCode()}. Бір код бойынша тапсырмалар әрдайым бірдей.`:'')}
 function daily(){cfg.seed='kun-'+new Date().toISOString().slice(0,10);show('quiz')}
 
 /* ---- Teacher ---- */
 function teachUI(){const b=(l,on,f)=>`<button class="${on?'pri':''}" onclick="${f}">${l}</button>`;
- $('#teachBox').innerHTML=`<div class="card"><h3>Деңгей</h3><div class="row">${LVN.map((l,i)=>b(l,cfg.lvl===i,`cfg.lvl=${i};teachUI()`)).join('')}</div><p class="mu">Деңгейлер: білу, түсіну, қолдану, талдау, жинақтау, зерттеу. «Аралас» барлығын араластырады.</p><h3>Тақырып</h3><div class="row">${['',...KS].map(k=>b(k?NM[k]:'Аралас',(cfg.tp||'')===k,`cfg.tp='${k}';teachUI()`)).join('')}</div><h3>Тапсырма саны</h3><div class="row">${[3,5,8].map(n=>b(n,cfg.n===n,`cfg.n=${n};teachUI()`)).join('')}</div></div>
-<div class="card"><h3>Нұсқа коды</h3><p class="mu">Бір кодты енгізсе, барлық оқушыға бірдей тапсырмалар шығады.</p><div class="row"><input type="text" id="cd" value="${cfg.seed}" placeholder="мысалы 7А-1"><button onclick="cfg.seed=$('#cd').value.trim();teachUI()">Қолдану</button><button onclick="cfg.seed=String(1000+Math.floor(Math.random()*9000));teachUI()">Кездейсоқ код</button><button onclick="cfg.seed='';teachUI()">Кодсыз</button></div><p class="mu seedn"></p></div>
+ $('#teachBox').innerHTML=`<div class="card"><h3>Деңгей</h3><div class="row">${LVN.map((l,i)=>b(l,cfg.lvl===i,`cfg.lvl=${i};teachUI()`)).join('')}</div><p class="mu">Деңгейлер Блум таксономиясы бойынша: білу, түсіну, қолдану, талдау, жинақтау, бағалау. Оқушыға олар «1-деңгей», «2-деңгей» болып көрінеді. «Аралас» барлығын араластырады.</p><h3>Тақырып</h3><div class="row">${['',...KS].map(k=>b(k?NM[k]:'Аралас',(cfg.tp||'')===k,`cfg.tp='${k}';teachUI()`)).join('')}</div><h3>Тапсырма саны</h3><div class="row">${[3,5,8].map(n=>b(n,cfg.n===n,`cfg.n=${n};teachUI()`)).join('')}</div></div>
+<div class="card"><h3>Нұсқа коды</h3><p class="mu">Оқушыға беретін толық код деңгейді, тақырыпты және тапсырма санын да қамтиды. Оқушы оны «Тапсырмалар» бөлімінде «Тапсырманы ашу» арқылы енгізеді, нәтижесі журналда көрінеді.</p><div class="row"><input type="text" id="cd" value="${cfg.seed}" placeholder="мысалы 7А-1"><button onclick="cfg.seed=$('#cd').value.trim();teachUI()">Қолдану</button><button onclick="cfg.seed=String(1000+Math.floor(Math.random()*9000));teachUI()">Кездейсоқ код</button><button onclick="cfg.seed='';teachUI()">Кодсыз</button></div><p class="mu seedn"></p><button onclick="copyWs()">Толық кодты көшіру</button></div>
 <div class="card"><h3>Жұмыс парағы</h3><p class="mu">Ағымдағы деңгей мен код бойынша парақ жасалады, соңында жауаптар беті бар. Басып шығару терезесінде «PDF ретінде сақтау» таңдауға болады.</p><button class="pri" onclick="printWS()">Жұмыс парағын шығару</button></div>`;note()}
-function printWS(){seedFor('ws');const q=genQuiz(),e=genErr(),l=genLife2(),Lt='АБВГ';let h=`<h1>AreaLab — жұмыс парағы</h1><p>Аты-жөні: ______________ Сынып: ______ ${cfg.seed?'Код: '+cfg.seed:''}</p><h2>1. Тест</h2>`,k1=[],k2=[];
+function printWS(){seedFor('ws');const q=genQuiz(),e=genErr(),l=genLife2(),Lt='АБВГ';let h=`<h1>AreaLab — жұмыс парағы</h1><p>Аты-жөні: ______________ Сынып: ______ ${cfg.seed?'Код: '+wsCode():''}</p><h2>1. Тест</h2>`,k1=[],k2=[];
  q.forEach((x,i)=>{h+=`<p><b>${i+1}.</b> ${x.q}</p>`+x.o.map((o,j)=>`<div class="opt-p">${Lt[j]}) ${o}</div>`).join('');k1.push(`${i+1}-${Lt[x.c]}`)});
  h+='<h2>2. Қатені тап</h2>';e.forEach((x,i)=>{h+=`<p><b>${i+1}.</b> ${x.q}</p>`+x.o.map((o,j)=>`<div class="opt-p">${Lt[j]}) ${o}</div>`).join('');k2.push(`${i+1}-${Lt[x.c]}`)});
  h+='<h2>3. Есептер</h2>';l.forEach((x,i)=>h+=`<p><b>${i+1}.</b> ${x.t}</p><p>Жауабы: ____________</p>`);
@@ -734,7 +735,7 @@ function pointsCard(){const x=sc.xp||0,nx=RANKS.find(r=>r[0]>x),pv=RANKS.filter(
  <p>Дәреже: <b>${rankOf(x)}</b>${nx?` · «${nx[1]}» дәрежесіне ${nx[0]-x} ұпай қалды`:''}</p><div class="bar"><i style="width:${nx?(x-pv)/(nx[0]-pv)*100:100}%"></i></div>
  <p>Күндік мақсат: ${Math.min(today,GOAL)} / ${GOAL}${today>=GOAL?' ✓':''}</p><div class="bar"><i style="width:${Math.min(100,today/GOAL*100)}%"></i></div></div>`}
 const students=()=>cloudStu.map(s=>({login:s.id,em:s.email||'',name:s.name,d:s.id===me?sc:s.d}));
-function boardCard(){const r=students().sort((a,b)=>(b.d.xp||0)-(a.d.xp||0)).slice(0,10);
+function boardCard(){return '';const r=students().sort((a,b)=>(b.d.xp||0)-(a.d.xp||0)).slice(0,10);
  return `<div class="card tbl"><h3>Рейтинг</h3><table><tr><th>#</th><th>Оқушы</th><th>Ұпай</th></tr>${r.map((s,i)=>`<tr><td>${['🥇','🥈','🥉'][i]||i+1}</td><td>${s.login===me?'<b>'+esc(s.name)+' (сен)</b>':esc(s.name)}</td><td>${s.d.xp||0}</td></tr>`).join('')}</table></div>`}
 
 /* ---- Teacher tasks ---- */
@@ -757,20 +758,22 @@ $('#build').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=
 
 
 function renderTasks(){const done=sc.tk||{};
- $('#tasksBox').innerHTML=`<p class="mu">Мұғалім берген тапсырмалар. Әр дұрыс жауап +20 ұпай. Әр сұраққа бір рет қана жауап беріледі.</p><div class="card bform"><label>Мұғалім жіберген тапсырма коды<textarea id="tCode" rows="2" placeholder="AL1..."></textarea></label><button class="pri" data-t="imp">Тапсырманы қосу</button><label style="display:block;margin-top:10px">Тест нұсқасының коды<input id="tSeed" placeholder="мысалы 7А-1"></label><button data-t="seed">Тестті ашу</button></div>`+
+ $('#tasksBox').innerHTML=`<p class="mu">Мұғалім берген тапсырмалар. Әр дұрыс жауап +20 ұпай. Әр сұраққа бір рет қана жауап беріледі.</p><div class="card bform"><label>Мұғалім берген код<input id="tCode" autocomplete="off" placeholder="мысалы: 7А-1:3:5: немесе AL1..."></label><button class="pri" data-t="open">Тапсырманы ашу</button><p class="mu">Мұғалімің берген кодты жаз. Нәтижең мұғалімге көрінеді.</p></div>`+
  (tasks().map(t=>{const r=done[t.id]||{},n=Object.keys(r).length;return `<div class="card"><h3>${esc(t.title)}</h3><p class="mu">Жауап берілді: ${n} / ${t.qs.length} · дұрыс: ${Object.values(r).filter(x=>x.ok).length}</p>${t.qs.map((q,i)=>{const opts=[q.a,...q.w].map((o,j)=>[o,j]).sort((x,y)=>hs(t.id+i+x[0])-hs(t.id+i+y[0]));return `<p><b>${i+1}.</b> ${esc(q.q)}</p>${opts.map(([o,j])=>`<button class="opt${r[i]?(j===0?' ok':r[i].j===j?' no':''):''}" data-task="${t.id}" data-i="${i}" data-j="${j}" ${r[i]?'disabled style="opacity:1"':''}>${esc(o)}</button>`).join('')}`}).join('')}</div>`}).join('')||'<p class="mu">Әзірге тапсырма жоқ.</p>')}
 $('#tasks').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.t==='imp'){const t=dec($('#tCode').value);if(!t){toast('Код дұрыс емес');return}ST.set('arealab_tasks',JSON.stringify([t,...tasks().filter(x=>x.id!==t.id)]));renderTasks();toast('Тапсырма қосылды')}
+ if(d.t==='imp'||d.t==='open'){const v=($('#tCode').value||'').trim();if(!v){toast('Кодты жаз');return}
+  if(/^AL1\./i.test(v)){const t=dec(v);if(!t){toast('Код дұрыс емес');return}ST.set('arealab_tasks',JSON.stringify([t,...tasks().filter(x=>x.id!==t.id)]));renderTasks();const el=document.querySelector('[data-task="'+t.id+'"]');if(el)el.scrollIntoView({block:'center'});toast('Тапсырма ашылды')}
+  else openCode(v)}
  else if(d.t==='seed'){const v=$('#tSeed').value.trim();if(!v){toast('Кодты жаз');return}cfg.seed=v;show('quiz')}
  else if(d.task){const all={...(sc.tk||{})},r={...(all[d.task]||{})};if(r[d.i])return;const j=+d.j,ok=j===0;r[d.i]={j,ok};all[d.task]=r;save('tk',all);beep(ok);if(ok)award(20,'мұғалім тапсырмасы');const y=scrollY;renderTasks();scrollTo(0,y)}};
 
 function renderJournal(){const ss=students(),ts=tasks();
- $('#journalBox').innerHTML=`<p class="mu">Сыныбыңдағы (өзің растаған) оқушылардың нәтижесі осында автоматты түрде көрінеді.</p>`+(ss.length?`<div class="card tbl"><table><tr><th>Оқушы</th><th>Ұпай</th><th>Дұрыс жауап</th><th>Әлсіз тақырып</th>${ts.map(t=>`<th>${esc(t.title)}</th>`).join('')}</tr>${ss.map(s=>{let r=0,n=0,w='',lo=.6;Object.entries(s.d.tp||{}).forEach(([k,a])=>{r+=a[0];n+=a[1];if(a[1]>=2&&a[0]/a[1]<lo){lo=a[0]/a[1];w=k==='comp'?'Күрделі фигура':NM[k]||''}});return `<tr><td>${esc(s.name)}<br><span class="mu">${esc(s.em||'')}</span></td><td>${s.d.xp||0}</td><td>${n?r+' / '+n:'—'}</td><td>${w||'—'}</td>${ts.map(t=>{const a=Object.values((s.d.tk||{})[t.id]||{});return `<td>${a.length?a.filter(x=>x.ok).length+' / '+t.qs.length:'—'}</td>`}).join('')}</tr>`}).join('')}</table></div>`:'<div class="card"><p>Сыныпта әзірге оқушы жоқ. Оқушы сені таңдап сұраныс жібергенде немесе өзің email арқылы қосқанда осында шығады.</p></div>')}
+ $('#journalBox').innerHTML=`<p class="mu">Сыныбыңдағы (өзің растаған) оқушылардың нәтижесі осында автоматты түрде көрінеді.</p>`+(ss.length?`<div class="card tbl"><table><tr><th>Оқушы</th><th>Ұпай</th><th>Дұрыс жауап</th><th>Әлсіз тақырып</th><th>Блум деңгейлері</th><th>Жұмыс парағы</th>${ts.map(t=>`<th>${esc(t.title)}</th>`).join('')}</tr>${ss.map(s=>{let r=0,n=0,w='',lo=.6;Object.entries(s.d.tp||{}).forEach(([k,a])=>{r+=a[0];n+=a[1];if(a[1]>=2&&a[0]/a[1]<lo){lo=a[0]/a[1];w=k==='comp'?'Күрделі фигура':NM[k]||''}});return `<tr><td>${esc(s.name)}<br><span class="mu">${esc(s.em||'')}</span></td><td>${s.d.xp||0}</td><td>${n?r+' / '+n:'—'}</td><td>${w||'—'}</td><td>${jBloom(s.d)}</td><td>${jWs(s.d)}</td>${ts.map(t=>{const a=Object.values((s.d.tk||{})[t.id]||{});return `<td>${a.length?a.filter(x=>x.ok).length+' / '+t.qs.length:'—'}</td>`}).join('')}</tr>`}).join('')}</table></div>`:'<div class="card"><p>Сыныпта әзірге оқушы жоқ. Оқушы сені таңдап сұраныс жібергенде немесе өзің email арқылы қосқанда осында шығады.</p></div>')}
 
 /* ---- Two separate modes ---- */
-const NAVS={student:[['home','Басты бет'],['lab','Зертхана'],['video','Видеосабақтар'],['prac','Жаттығу'],['tasks','Тапсырмалар'],['game','Ойын'],['ai','AI көмекші'],['me','Менің нәтижем']],
- teacher:[['home','Басты бет'],['tai','AI көмекші'],['build','Тапсырма құрастыру'],['journal','Оқушылар журналы'],['teach','Жұмыс парағы'],['video','Видеосабақтар'],['lab','Зертхана']]};
-const ALLOW={student:['home','lab','play','video','quiz','err','life','comp','match','tasks','blitz','ai','me'],teacher:['home','lab','play','video','build','journal','teach','tai']};
+const NAVS={student:[['home','Басты бет'],['lab','Зертхана'],['video','Материалдар'],['prac','Жаттығу'],['tasks','Тапсырмалар'],['game','Ойын'],['ai','AI көмекші'],['me','Менің нәтижем']],
+ teacher:[['home','Басты бет'],['tai','AI көмекші'],['build','Тапсырма құрастыру'],['journal','Оқушылар журналы'],['teach','Жұмыс парағы'],['video','Материалдар'],['lab','Зертхана']]};
+const ALLOW={student:['home','lab','play','video','books','quiz','err','life','comp','match','tasks','blitz','ai','me'],teacher:['home','lab','play','video','books','build','journal','teach','tai']};
 const roleKey=()=>sc.role==='teacher'?'teacher':'student';
 ['build','journal','tasks','tai'].forEach(k=>{GRP[k]=k});
 Object.assign(AC2,{build:'#6366f1',journal:'#0ea5a4',tasks:'#8b5cf6',tai:'#7c4d79',teach:'#b45f3c'});
@@ -778,7 +781,7 @@ applyRole=function(){$('#nav').innerHTML=NAVS[roleKey()].map(t=>`<button data-t=
 const studentHome=window.renderCards;
 window.renderCards=()=>{const h=$('#home');
  if(sc.role!=='teacher'){studentHome();h.querySelector('.hero').insertAdjacentHTML('afterend',pointsCard());return}
- const ss=students(),C=[['build','Тапсырма құрастыру','Өз сұрақтарыңды жазып, оқушыларға тапсырма бер.'],['journal','Оқушылар журналы','Ұпай, дұрыс жауап және әлсіз тақырыптар.'],['teach','Жұмыс парағы','Деңгей мен тақырып бойынша басып шығаратын парақ.'],['video','Видеосабақтар','Сабақ көрсет немесе жаңа видео қос.'],['lab','Зертхана','Сыныпқа формуланың қайдан шыққанын көрсет.']];
+ const ss=students(),C=[['build','Тапсырма құрастыру','Өз сұрақтарыңды жазып, оқушыларға тапсырма бер.'],['journal','Оқушылар журналы','Ұпай, дұрыс жауап және әлсіз тақырыптар.'],['teach','Жұмыс парағы','Деңгей мен тақырып бойынша басып шығаратын парақ.'],['video','Материалдар','Видеосабақтар мен кітаптар: сабақ көрсет немесе жаңа материал қос.'],['lab','Зертхана','Сыныпқа формуланың қайдан шыққанын көрсет.']];
  h.innerHTML=`<div class="card"><h1>Мұғалім кабинеті</h1><div class="stats"><div><b>${ss.length}</b><span>оқушы</span></div><div><b>${tasks().length}</b><span>тапсырма</span></div><div><b>${ss.reduce((a,s)=>a+(s.d.xp||0),0)}</b><span>жалпы ұпай</span></div></div></div><div class="grid">${C.map(c=>`<div class="card"><h3>${c[1]}</h3><p class="mu">${c[2]}</p><button class="pri" data-g="${c[0]}">Ашу</button></div>`).join('')}</div>`;
  h.onclick=e=>{const b=e.target.closest('[data-g]');if(b)go(b.dataset.g)}};
 const renderMeBase=renderMe;renderMe=function(){renderMeBase();$('#meBox').insertAdjacentHTML('afterbegin',pointsCard()+boardCard())};
@@ -799,7 +802,7 @@ const TILES=[['build','Тапсырма құрастыру','Өз сұрақта
  ['tai','AI көмекші','Сабақ жоспары, дайын сұрақтар және сынып талдауы.','#63405f',1,'<path d="M20 6l3.5 10.5L34 20l-10.5 3.5L20 34l-3.5-10.5L6 20l10.5-3.5z"/>'],
  ['journal','Оқушылар журналы','Нәтиже мен әлсіз тақырыптар.','#d5e2d3',0,'<path d="M10 6h22v28H10zM10 12H6M10 20H6M10 28H6M17 15h9M17 22h9"/>'],
  ['teach','Жұмыс парағы','Басып шығаруға дайын нұсқалар.','#efe3c8',0,'<path d="M10 5h14l7 7v23H10zM23 5v8h8M15 22h11M15 28h11"/>'],
- ['video','Видеосабақтар','Сабақ көрсетіңіз не видео қосыңыз.','#f3dbd0',0,'<path d="M5 10h30v20H5zM17 15l9 5-9 5z"/>'],
+ ['video','Материалдар','Видеосабақтар мен кітаптарды көрсетіңіз не қосыңыз.','#f3dbd0',0,'<path d="M5 10h30v20H5zM17 15l9 5-9 5z"/>'],
  ['lab','Зертхана','Формуланың шығуын тақтада көрсетіңіз.','#d6e3e8',0,'<path d="M5 33L17 9l12 24zM24 16h12v17h-7"/>']];
 function teacherHome(){const h=$('#home'),{ss,rows,pct,weak}=classStats(),now=new Date(),hr=now.getHours();
  const hi=hr<12?'Қайырлы таң':hr<18?'Қайырлы күн':'Қайырлы кеш',MN=['қаңтар','ақпан','наурыз','сәуір','мамыр','маусым','шілде','тамыз','қыркүйек','қазан','қараша','желтоқсан'],WD=['жексенбі','дүйсенбі','сейсенбі','сәрсенбі','бейсенбі','жұма','сенбі'];
@@ -900,7 +903,7 @@ const OWNER_EMAIL="danararahmatullina@gmail.com";
 const EMAILJS={service:"",template:"",key:""};
 const fbReady=typeof firebase!=='undefined'&&!/PASTE_HERE/.test(FIREBASE_CONFIG.apiKey);
 let fbA=null,fbS=null,fbBusy=false,fbWant='student',fbWantT='',fbProf=null,fbTeachers=[],cloudStu=[],taskIds=new Set(),fbReq=[],fbInv=[],fbTReq=[],fbPick=false,fbGateUnsub=null;
-const STset=ST.set.bind(ST);
+const STset=ST.set.bind(ST);const fbColl={videos:new Set(),books:new Set()};
 const FBERR={'auth/invalid-email':'Email дұрыс емес.','auth/email-already-in-use':'Бұл email тіркелген. «Кіру» бөліміне өт.','auth/weak-password':'Пароль кемінде 6 таңбадан тұрсын.','auth/wrong-password':'Email немесе пароль қате.','auth/invalid-credential':'Email немесе пароль қате.','auth/user-not-found':'Email немесе пароль қате.','auth/too-many-requests':'Әрекет тым көп. Біраздан кейін қайталап көр.','auth/network-request-failed':'Интернет байланысын тексер.','auth/popup-closed-by-user':'','auth/cancelled-popup-request':'','auth/popup-blocked':'Браузер терезені бөгеді. Рұқсат беріп, қайта бас.','auth/unauthorized-domain':'Бұл сайт мекенжайы Firebase-те рұқсат етілмеген (Authentication → Settings → Authorized domains).','auth/operation-not-allowed':'Firebase-те бұл кіру әдісі қосылмаған.'};
 const fbMsg=e=>FBERR[e&&e.code]??'Қате шықты. Қайта байқап көр.';
 const persist=keep=>fbA.setPersistence(keep?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION);
@@ -967,7 +970,7 @@ function fbGateRender(){const b=$('#gateBody'),d=fbProf||{};if(!b)return;
   catch(e){g('#gErr').textContent='Жіберілмеді. Қайта байқап көр.'}}}
 
 enter=function(id){const u=users()[id];if(!u)return;resetState();me=id;sc=jget(dataKey(),{});sc.nm=sc.nm||u.name;sc.role=u.role;seen=new Set(sc.seen||[]);STset(dataKey(),JSON.stringify(sc));
- $('#who').textContent=u.name+(u.email?' ('+u.email+')':'');$('#authForm').reset();$('#gateCard').hidden=true;$('#authForm').hidden=false;lock(false);applyRole();renderLab();show('home');fbLoad()};
+ fbLevels();$('#who').textContent=u.name+(u.email?' ('+u.email+')':'');$('#authForm').reset();$('#gateCard').hidden=true;$('#authForm').hidden=false;lock(false);applyRole();renderLab();show('home');fbLoad()};
 
 function fbCleanup(){fbGateStop();fbProf=null;fbPick=false;fbReq=[];fbInv=[];fbTReq=[];
  if(me!==null){resetState();me=null;sc={};seen=new Set();cloudStu=[];show('home')}
@@ -975,12 +978,11 @@ function fbCleanup(){fbGateStop();fbProf=null;fbPick=false;fbReq=[];fbInv=[];fbT
 logout=function(){$('#setBox').style.display='none';if(fbA)fbA.signOut();else fbCleanup()};
 
 /* прогресті бұлтқа жазу / қалпына келтіру */
-const FBKEYS=['xp','spent','city','tk','vw','vp','days','last','today','bonus','tp','lv','hist','bd','seen','comp','quiz','err','life','play','best','maxStreak','cls','nm'];
+const FBKEYS=['xp','spent','city','tk','vw','vp','days','last','today','bonus','tp','lv','hist','bd','seen','comp','quiz','err','life','play','best','maxStreak','cls','nm','ws'];
 push=function(now){if(!fbS||!me)return;const u=me;clearTimeout(ptm);ptm=setTimeout(()=>{if(u!==me)return;try{let n=0;Object.values(sc.tp||{}).forEach(a=>n+=a[1]);
   const rec={n,at:Date.now()};FBKEYS.forEach(k=>{if(sc[k]!==undefined)rec[k]=sc[k]});rec.nm=sc.nm||'';
   fbS.doc('progress/'+u).set(rec).catch(()=>{});
-  const tid=fbProf&&fbProf.teacherId;
-  if(sc.role!=='teacher'&&tid)fbS.doc('classes/'+tid+'/board/'+u).set({name:sc.nm||'',xp:sc.xp||0}).catch(()=>{})}catch(e){}},now?0:1500)};
+  }catch(e){}},now?0:1500)};
 restoreMe=async function(){const u=me;if(!u||!fbS)return;try{const s=await fbS.doc('progress/'+u).get();if(!s.exists||u!==me)return;const c=s.data();let n=0;Object.values(sc.tp||{}).forEach(a=>n+=a[1]);
   if((c.n||0)>n){FBKEYS.forEach(k=>{if(c[k]!==undefined&&c[k]!=='')sc[k]=c[k]});seen=new Set(sc.seen||[]);STset(dataKey(),JSON.stringify(sc))}}catch(e){}};
 const saveCloudBase=save;save=function(k,v){saveCloudBase(k,v);push()};
@@ -996,22 +998,23 @@ function fbSyncTasks(list){if(!fbS||!me)return;try{const keep=new Set(list.map(x
   list.forEach(x=>b.set(fbS.doc(base+x.id),{id:x.id,title:x.title,qs:x.qs,at:x.at||parseInt(x.id,36)||Date.now(),by:me}));
   taskIds.forEach(id=>{if(!keep.has(id))b.delete(fbS.doc(base+id))});
   b.commit().then(()=>{taskIds=keep}).catch(()=>toast('Тапсырма бұлтқа сақталмады'))}catch(e){}}
-ST.set=function(k,v){STset(k,v);if(k==='arealab_tasks'&&me&&sc.role==='teacher'){try{fbSyncTasks(JSON.parse(v).filter(okTask))}catch(e){}}};
+ST.set=function(k,v){STset(k,v);if(!me||sc.role!=='teacher')return;try{
+  if(k==='arealab_tasks')fbSyncTasks(JSON.parse(v).filter(okTask));
+  else if(k==='arealab_videos')fbSyncColl('videos',JSON.parse(v).filter(x=>Array.isArray(x)&&/^[\w-]{11}$/.test(x[1])),x=>x[1],x=>({id:x[1],k:x[0],n:x[2],t:x[3]||''}));
+  else if(k==='arealab_books')fbSyncColl('books',JSON.parse(v),x=>x.id,x=>({id:x.id,title:x.title,author:x.author||'',url:x.url,at:parseInt(x.id,36)||Date.now()}))}catch(e){}};
 
 /* оқушылар: мұғалімге өз сыныбы, оқушыға сыныптастар рейтингі */
 async function fbStudents(){if(!fbS||!me)return;try{
- if(sc.role==='teacher'){
-  const u=await fbS.collection('users').where('teacherId','==',me).get(),all=[];
-  u.forEach(d=>all.push(Object.assign({id:d.id},d.data())));
-  fbReq=all.filter(x=>x.status==='pending');
-  const ap=all.filter(x=>x.status==='approved');
-  const pr=await Promise.all(ap.map(x=>fbS.doc('progress/'+x.id).get().catch(()=>null)));
-  cloudStu=ap.map((x,i)=>({id:x.id,name:x.name,email:x.email,d:(pr[i]&&pr[i].exists)?pr[i].data():{}}));
-  const iv=await fbS.collection('invites').where('teacherId','==',me).get();fbInv=[];iv.forEach(d=>fbInv.push(d.data()));
-  fbTReq=[];if(fbIsOwner()){const r=await fbS.collection('users').where('wantTeacher','==',true).get();r.forEach(d=>{const x=d.data();if(x.role!=='teacher')fbTReq.push(Object.assign({id:d.id},x))})}}
- else{const tid=fbProf&&fbProf.teacherId;if(!tid){cloudStu=[];return}
-  const b=await fbS.collection('classes/'+tid+'/board').get();cloudStu=[];b.forEach(d=>cloudStu.push({id:d.id,name:d.data().name||'',email:'',d:{xp:d.data().xp||0}}));
-  if(!cloudStu.some(x=>x.id===me))cloudStu.push({id:me,name:sc.nm||'',email:'',d:{xp:sc.xp||0}})}
+ if(sc.role!=='teacher'){cloudStu=[];return}
+ const own=fbIsOwner();
+ const u=own?await fbS.collection('users').where('role','==','student').get():await fbS.collection('users').where('teacherId','==',me).get(),all=[];
+ u.forEach(d=>all.push(Object.assign({id:d.id},d.data())));
+ fbReq=all.filter(x=>x.status==='pending'&&x.teacherId===me);
+ const ap=all.filter(x=>x.status==='approved');
+ const pr=await Promise.all(ap.map(x=>fbS.doc('progress/'+x.id).get().catch(()=>null)));
+ cloudStu=ap.map((x,i)=>({id:x.id,name:x.name,email:(x.email||'')+(own&&x.teacherId!==me?' · '+(x.teacherName||''):''),d:(pr[i]&&pr[i].exists)?pr[i].data():{}}));
+ const iv=await fbS.collection('invites').where('teacherId','==',me).get();fbInv=[];iv.forEach(d=>fbInv.push(d.data()));
+ fbTReq=[];if(own){const r=await fbS.collection('users').where('wantTeacher','==',true).get();r.forEach(d=>{const x=d.data();if(x.role!=='teacher')fbTReq.push(Object.assign({id:d.id},x))})}
 }catch(e){cloudStu=[]}}
 
 /* «Менің сыныбым» панелі (журналдың үстінде) */
@@ -1022,7 +1025,7 @@ function fbClassUI(){const box=$('#classBox');if(!box)return;if(sc.role!=='teach
  if(fbReq.length)h+=`<p><b>Қосылуға сұраныстар (${fbReq.length})</b></p>`+fbReq.map(r=>`<p>${esc(r.name)} <span class="mu">${esc(r.email)}</span><br><button class="pri" data-sa="${esc(r.id)}">Қабылдау</button> <button data-sd="${esc(r.id)}">Қабылдамау</button></p>`).join('');
  h+=`<p><b>Оқушыны email арқылы қосу</b></p><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="invEm" type="email" placeholder="oqushy@gmail.com" style="flex:1;min-width:180px;font:inherit;padding:9px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)"><button class="pri" id="invGo">Қосу</button></div><p class="err" id="invErr"></p>`;
  if(fbInv.length)h+=`<p class="mu">Шақырулар (оқушы осы email-мен кіргенде автоматты қосылады):</p>`+fbInv.map(i=>`<p>${esc(i.email)} <button data-ir="${esc(i.email)}">Жою</button></p>`).join('');
- if(cloudStu.length)h+=`<details><summary>Сыныптағы оқушылар (${cloudStu.length})</summary>`+cloudStu.map(s=>`<p>${esc(s.name)} <span class="mu">${esc(s.email||'')}</span> <button data-sr="${esc(s.id)}">Шығару</button></p>`).join('')+`</details>`;
+ if(cloudStu.length)h+=`<details><summary>${fbIsOwner()?'Барлық оқушылар (әкімші)':'Сыныптағы оқушылар'} (${cloudStu.length})</summary>`+cloudStu.map(s=>`<p>${esc(s.name)} <span class="mu">${esc(s.email||'')}</span> <button data-sr="${esc(s.id)}">Шығару</button></p>`).join('')+`</details>`;
  h+=`<p class="mu">Оқушылар тіркелгенде сені мұғалім ретінде таңдайды, ал сен растайсың.</p></div>`;
  box.innerHTML=h}
 function fbClassBind(){const box=$('#classBox');if(!box)return;box.onclick=async e=>{const b=e.target.closest('button');if(!b||!fbS)return;const ds=b.dataset;b.disabled=true;
@@ -1041,8 +1044,8 @@ function fbClassBind(){const box=$('#classBox');if(!box)return;box.onclick=async
 const rjOrig=renderJournal;
 renderJournal=function(){rjOrig();fbClassUI();fbStudents().then(()=>{if($('#journal').classList.contains('on')){rjOrig();fbClassUI()}})};
 
-async function fbLoad(){const m=me;if(!m)return;await restoreMe();await fbTasks();await fbStudents();if(me!==m)return;fbClassUI();
- const cur=document.querySelector('section.on');if(!cur||cur.id==='home')show('home');
+async function fbLoad(){const m=me;if(!m)return;await restoreMe();await Promise.all([fbTasks(),fbLoadColl('videos'),fbLoadColl('books')]);await fbStudents();if(me!==m)return;fbClassUI();
+ const cur=document.querySelector('section.on');if(!cur||cur.id==='home')show('home');else if(cur.id==='books')renderBooks();else if(cur.id==='video')renderVideos();
  if(sc.role==='teacher'){const a=[];if(fbReq.length)a.push(fbReq.length+' оқушы сыныбыңа қосылуға сұраныс жіберді');if(fbIsOwner()&&fbTReq.length)a.push(fbTReq.length+' адам мұғалім болуды сұрады');
   if(a.length)setTimeout(()=>toast(a.join('. ')+' (Оқушылар журналы)'),600)}}
 
@@ -1086,6 +1089,56 @@ function fbInit(){
  firebase.initializeApp(FIREBASE_CONFIG);fbA=firebase.auth();fbS=firebase.firestore();
  fbLoadTeachers();
  fbA.onAuthStateChanged(async u=>{if(u){if(fbBusy||me===u.uid)return;await fbEnter(u)}else fbCleanup()})}
+
+/* ===== деңгейлер, жұмыс парағының коды, материалдар ===== */
+const BLOOM=['','Білу','Түсіну','Қолдану','Талдау','Жинақтау','Бағалау'];
+const LV_S=['Аралас','1-деңгей','2-деңгей','3-деңгей','4-деңгей','5-деңгей','6-деңгей'];
+const LV_T=['Аралас',...[1,2,3,4,5,6].map(i=>i+'-деңгей · '+BLOOM[i])];
+function fbLevels(){LVN.splice(0,LVN.length,...(sc.role==='teacher'?LV_T:LV_S))}
+fbLevels();
+const jBloom=d=>Object.entries(d.lv||{}).sort((a,b)=>a[0]-b[0]).map(([k,a])=>`${k}-деңгей · ${BLOOM[k]||''}: ${a[0]}/${a[1]}`).join('<br>')||'—';
+const jWs=d=>Object.entries(d.ws||{}).map(([c,m])=>`${esc(c.split(':')[0])}: ${Object.values(m).filter(Boolean).length}/${Object.keys(m).length}`).join('<br>')||'—';
+
+const wsCode=()=>cfg.seed?[String(cfg.seed).replace(/:/g,''),cfg.lvl||0,cfg.n,cfg.tp||''].join(':'):'';
+function copyWs(){const c=wsCode();if(!c){toast('Алдымен код жаз немесе «Кездейсоқ код» бас');return}try{navigator.clipboard.writeText(c).then(()=>toast('Код көшірілді: '+c),()=>toast(c))}catch(e){toast(c)}}
+function openCode(v){const p=v.split(':');
+ if(p.length===4&&p[0]&&/^[0-6]$/.test(p[1])&&/^\d{1,2}$/.test(p[2])&&(p[3]===''||KS.includes(p[3]))){cfg.seed=p[0];cfg.lvl=+p[1];cfg.n=+p[2];cfg.tp=p[3]}
+ else{cfg.seed=v.replace(/:/g,'');cfg.lvl=0;cfg.n=5;cfg.tp=''}
+ cfg.ws=wsCode();show('quiz')}
+const nq0=NEW.quiz;NEW.quiz=()=>{if(cfg.ws&&cfg.ws!==wsCode())cfg.ws='';nq0()};
+const ans0=ans;ans=function(box,key,i,j){
+ if(key==='quiz'&&cfg.ws&&me&&sc.role!=='teacher'){try{const q=CUR.quiz[i],c=document.querySelectorAll(box+' .card')[i];
+  if(q&&c&&!c.dataset.d){const w=Object.assign({},sc.ws||{}),m=Object.assign({},w[cfg.ws]||{});if(!(i in m)){m[i]=j===q.c?1:0;w[cfg.ws]=m;save('ws',w)}}}catch(e){}}
+ ans0(box,key,i,j)};
+
+/* кітаптар */
+const myBooks=()=>jget('arealab_books',[]).filter(b=>b&&/^[a-z0-9]{4,20}$/.test(b.id||'')&&str(b.title,200)&&typeof b.url==='string'&&/^https?:\/\//i.test(b.url)&&b.url.length<=500);
+function renderBooks(){const bs=myBooks(),T=sc.role==='teacher';
+ $('#bkList').innerHTML=bs.length?bs.map(b=>`<div class="card"><h3>${esc(b.title)}</h3>${b.author?`<p class="mu">${esc(b.author)}</p>`:''}<div class="row"><a class="pri" style="display:inline-block;padding:9px 14px;border-radius:10px;text-decoration:none" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">Ашу</a>${T?`<button data-bd="${esc(b.id)}">Өшіру</button>`:''}</div></div>`).join(''):`<div class="card"><p class="mu">${T?'Әзірге кітап жоқ. Төмендегі форма арқылы қос.':'Мұғалім әзірге кітап қосқан жоқ.'}</p></div>`;
+ $('#bkAdmin').innerHTML=T?`<div class="card bform"><h3>Кітап қосу</h3><label>Атауы<input id="bkT" maxlength="200"></label><label>Авторы / сынып (міндетті емес)<input id="bkA" maxlength="200"></label><label>Сілтеме<input id="bkU" maxlength="500" placeholder="https://"></label><p class="err" id="bkErr"></p><button class="pri" id="bkGo">Қосу</button></div>`:''}
+$('#books').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='bkGo'){const title=$('#bkT').value.trim(),author=$('#bkA').value.trim(),url=$('#bkU').value.trim();
+  if(!title){$('#bkErr').textContent='Атауын жаз.';return}
+  if(!/^https?:\/\/\S+$/i.test(url)){$('#bkErr').textContent='Сілтеме https:// деп басталсын.';return}
+  ST.set('arealab_books',JSON.stringify([{id:Date.now().toString(36),title,author,url},...myBooks()]));renderBooks();toast('Кітап қосылды')}
+ else if(b.dataset.bd){ST.set('arealab_books',JSON.stringify(myBooks().filter(x=>x.id!==b.dataset.bd)));renderBooks()}};
+['video','books'].forEach(id=>{$('#'+id).insertAdjacentHTML('afterbegin','<div class="row mtabs"><button data-m="video">Видеосабақтар</button><button data-m="books">Кітаптар</button></div>')});
+document.querySelectorAll('.mtabs button').forEach(b=>b.onclick=()=>show(b.dataset.m));
+const showMat=show;
+show=function(t){showMat(t);if(t==='books'){renderBooks();const nb=document.querySelector("nav button[data-t='video']");if(nb)nb.classList.add('on')}
+ document.querySelectorAll('.mtabs button').forEach(b=>b.classList.toggle('pri',b.dataset.m===t))};
+
+/* мұғалімнің видео/кітаптары бұлтта: classes/{мұғалім}/videos, books */
+async function fbLoadColl(name){if(!fbS)return;const key='arealab_'+name,tid=fbTid();if(!tid){STset(key,'[]');return}
+ try{const q=await fbS.collection('classes/'+tid+'/'+name).get(),l=[];fbColl[name]=new Set();
+  q.forEach(d=>{const x=d.data();fbColl[name].add(d.id);l.push(name==='videos'?[x.k,x.id,x.n,x.t||'Мұғалім қосқан']:{id:x.id,title:x.title,author:x.author||'',url:x.url})});
+  if(!l.length&&sc.role==='teacher'){const loc=jget(key,[]);if(loc.length){ST.set(key,JSON.stringify(loc));return}}
+  STset(key,JSON.stringify(l))}catch(e){}}
+function fbSyncColl(name,list,idOf,toDoc){if(!fbS||!me)return;try{const keep=new Set(list.map(idOf)),b=fbS.batch(),base='classes/'+me+'/'+name+'/';
+  list.forEach(x=>b.set(fbS.doc(base+idOf(x)),Object.assign(toDoc(x),{by:me})));
+  fbColl[name].forEach(id=>{if(!keep.has(id))b.delete(fbS.doc(base+id))});
+  b.commit().then(()=>{fbColl[name]=keep}).catch(()=>toast('Бұлтқа сақталмады'))}catch(e){}}
+
 fbInit();
 </script>
 </body></html>
