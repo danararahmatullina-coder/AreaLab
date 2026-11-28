@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="kk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AreaLab — Аудан зертханасы</title>
+<style>
+:root{--bg:#f4f7fc;--card:#fff;--tx:#1c2433;--mu:#5b6578;--ac:#2f6fed;--ac2:#f59e0b;--ok:#16a34a;--bad:#dc2626;--bd:#dfe5f0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1420;--card:#18202f;--tx:#e8edf7;--mu:#9aa6bd;--ac:#6b9bff;--ac2:#fbbf24;--bd:#2a3550;color-scheme:dark}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.in{max-width:900px;margin:0 auto;padding:0 14px}
+.logo{font-weight:800;font-size:20px;padding:10px 0 4px}.logo b{color:var(--ac)}
+nav{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px}nav button{white-space:nowrap}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:7px 12px}
+button.on,button.pri{background:var(--ac);color:#fff;border-color:var(--ac)}
+button:disabled{opacity:.4;cursor:default}
+main{padding:18px 0 40px}section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin:12px 0}
+h1{font-size:28px;margin:6px 0}h2{margin:4px 0 10px}h3{margin:0 0 6px}
+.mu{color:var(--mu)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center}
+.f{font-size:22px;font-weight:700;color:var(--ac);text-align:center;padding:8px;min-height:50px}
+.sl{display:grid;grid-template-columns:110px 1fr 36px;gap:8px;align-items:center;margin:4px 0}
+input[type=range]{width:100%}input[type=text]{font:inherit;padding:7px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);width:110px}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.opt.ok{background:var(--ok);color:#fff;border-color:var(--ok)}.opt.no{background:var(--bad);color:#fff;border-color:var(--bad)}
+.ex{margin-top:6px;color:var(--mu)}svg{display:block;margin:0 auto;color:var(--tx)}
+.bar{height:12px;background:var(--bd);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.an{animation:fi .9s both}@keyframes fi{from{opacity:0}to{opacity:1}}
+#pr{display:none}.opt-p{margin-left:18px}
+button{border:1.5px solid var(--ac);background:color-mix(in srgb,var(--ac) 9%,var(--card));transition:background .15s,transform .1s,filter .15s}
+button:hover{background:color-mix(in srgb,var(--ac) 22%,var(--card))}
+button:active{transform:scale(.96);background:color-mix(in srgb,var(--ac) 38%,var(--card))}
+button.on,button.pri{background:var(--ac);color:#fff}
+button.on:hover,button.pri:hover{background:var(--ac);filter:brightness(1.12)}
+button.on:active,button.pri:active{background:var(--ac);filter:brightness(.82)}
+button:focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
+.opt{border-color:var(--bd)}
+header{background:linear-gradient(90deg,var(--card),color-mix(in srgb,var(--ac) 14%,var(--card)));border-bottom:3px solid var(--ac)}
+h2{color:var(--ac)}.card{border-left:4px solid var(--ac)}
+.logo{display:flex;justify-content:space-between;align-items:center;gap:8px}.logo button{font-size:13px;font-weight:500;padding:5px 9px}
+svg{touch-action:pan-y}input[type=range]{touch-action:pan-x;height:28px}
+@media (pointer:coarse){button{min-height:42px}.sl{grid-template-columns:90px 1fr 30px}}
+#roleBox{display:none;position:fixed;inset:0;z-index:20;background:rgba(10,15,30,.6);align-items:center;justify-content:center;padding:16px}#roleBox .card{max-width:360px;text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ok);color:#fff;padding:10px 16px;border-radius:12px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:30;max-width:90%;text-align:center}
+#pr .ws-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #2f6fed;padding-bottom:6px;margin-bottom:8px}
+#pr .ws-box{border:1.5px solid #2f6fed;border-radius:8px;padding:6px 10px;margin:8px 0;background:#eef3ff}
+#pr .ws-tbl{width:100%;border-collapse:collapse}#pr .ws-tbl td{border:1px solid #999;padding:4px 6px;text-align:center;font-size:12px}
+#pr h2{color:#2f6fed;border-left:5px solid #f59e0b;padding-left:8px;margin:14px 0 6px}#pr .wl{border-bottom:1px solid #999;height:22px;margin:2px 0}
+@page{margin:12mm}
+body{background-image:linear-gradient(rgba(100,116,139,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(100,116,139,.07) 1px,transparent 1px);background-size:26px 26px}
+.card{box-shadow:0 4px 18px rgba(30,41,90,.07);border-radius:18px}
+nav button{border:none;background:transparent;font-weight:600;padding:8px 14px;border-radius:999px;color:var(--mu)}nav button:hover{background:color-mix(in srgb,var(--ac) 12%,transparent);color:var(--tx)}nav button.on{background:var(--ac);color:#fff}
+#setBtn{border:1px solid var(--bd);background:transparent}
+.hero{background:linear-gradient(135deg,#2563eb 0%,#7c3aed 55%,#06b6d4 100%);color:#fff;border-radius:26px;padding:30px 26px;display:grid;grid-template-columns:1.1fr .9fr;gap:12px;align-items:center;box-shadow:0 14px 40px rgba(76,29,149,.28);overflow:hidden}
+.hero h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:0 0 12px;letter-spacing:-.5px}.hero p{opacity:.93;margin:0 0 18px;max-width:36ch;font-size:17px}
+.hero button{background:#fff;color:#4c1d95;border:none;font-weight:700;padding:10px 18px}.hero button:hover{background:#fff;filter:brightness(.94)}.hero button.g{background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.65)}
+@media (max-width:640px){.hero{grid-template-columns:1fr;padding:22px 18px}}
+.fl{animation:fl 5s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-7px)}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:18px 0}
+.tile{border-radius:20px;padding:18px;color:#fff;cursor:pointer;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s,box-shadow .15s;box-shadow:0 8px 24px rgba(30,41,90,.18)}.tile:hover{transform:translateY(-4px)}.tile:active{transform:scale(.98)}
+.tile h3{font-size:22px;margin:10px 0 4px}.tile p{margin:0;opacity:.92}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 4px}.stats div{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;text-align:center}.stats b{display:block;font-size:26px;color:var(--ac)}.stats span{color:var(--mu);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}button.chip{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px 10px;min-width:118px;flex:1;color:var(--tx)}button.chip:hover{background:var(--card);border-color:var(--ac);transform:translateY(-2px)}button.chip span{color:var(--mu);font-size:13px}
+select{font:inherit;padding:8px 10px;border:1.5px solid var(--ac);border-radius:10px;background:var(--card);color:var(--tx);max-width:100%}
+header .in{position:relative}#setBox{position:absolute;right:14px;top:46px;z-index:8;display:none;flex-direction:column;gap:8px;min-width:190px;margin:0}
+@supports not (color:color-mix(in srgb,red,blue)){button:hover{background:var(--bd)}button:active{background:var(--bd)}}
+@media (max-width:480px){body{font-size:17px}button{padding:9px 13px}h1{font-size:24px}}
+@media print{body{background:#fff;color:#000}body>*:not(#pr){display:none!important}#pr{display:block}}
+
+#authBox{position:fixed;inset:0;z-index:25;background:linear-gradient(135deg,#2563eb,#7c3aed 55%,#06b6d4);display:flex;overflow:auto;padding:16px}
+#authBox .card{margin:auto;width:100%;max-width:380px;border-left:none}
+#who{overflow-wrap:anywhere;max-width:240px}
+.big{font-size:30px;font-weight:800;color:var(--ac)}.bform input,.bform textarea,.bform select{display:block;width:100%;font:inherit;padding:9px;margin:4px 0 8px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}
+.tbl{overflow-x:auto}.tbl table{border-collapse:collapse;width:100%}.tbl td,.tbl th{border-bottom:1px solid var(--bd);padding:7px;text-align:left}
+.th{--board:#1f3f38;--cream:#fbf5ea;--terra:#b4573a;--must:#e9b44c;--sage:#d5e2d3;--blush:#f3dbd0;--sand:#efe3c8;--sky:#d6e3e8;--plum:#63405f;--ink:#26302d}
+.th-hero{background:radial-gradient(120% 140% at 85% 0%,#2f5a50,var(--board) 60%);color:var(--cream);border-radius:28px;padding:28px;display:grid;grid-template-columns:1.15fr .85fr;gap:16px;align-items:center;border:8px solid #b98d62;box-shadow:0 18px 40px rgba(31,63,56,.28)}
+.th h1,.th h2,.th h3{font-family:Georgia,'Times New Roman',serif}.th-hero h1{font-size:clamp(26px,4.6vw,38px);line-height:1.2;margin:6px 0 10px;overflow-wrap:anywhere}.th-hero p{margin:0 0 16px;opacity:.9}.th-date{font-size:14px;color:var(--must);font-weight:700}
+.th button{border:0}.th-hero button{background:var(--must);color:var(--ink);font-weight:700;padding:11px 18px;border-radius:999px}.th-hero button+button{background:transparent;color:var(--cream);box-shadow:inset 0 0 0 1.5px rgba(251,245,234,.6)}.th-hero button:hover{filter:brightness(1.1)}
+.th-hero svg{width:100%;max-width:320px;color:var(--cream)}
+.th-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}.th-stats div{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;text-align:center}.th-stats b{display:block;font:700 30px Georgia,serif;color:var(--tx)}.th-stats span{font-size:14px;color:var(--mu)}.th-stats i{display:block;width:34px;height:5px;border-radius:3px;margin:0 auto 8px}
+.th-bento{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}.th .th-tile{grid-column:span 2;text-align:left;border-radius:22px;padding:18px;color:var(--ink);background:var(--bg2);min-height:150px;display:flex;flex-direction:column;gap:6px;box-shadow:0 6px 18px rgba(60,40,20,.10);transition:transform .15s,box-shadow .15s}.th .th-tile:hover{background:var(--bg2);transform:translateY(-4px);box-shadow:0 12px 26px rgba(60,40,20,.18)}.th .th-tile.w{grid-column:span 3;color:#fff}.th .th-tile:last-child{grid-column:1/-1;min-height:0}
+.th-tile svg{margin:0 0 6px;width:38px;height:38px;color:inherit}.th-tile b{font:700 20px Georgia,serif}.th-tile span{font-size:14px;opacity:.88;line-height:1.45}
+.th-low{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-top:16px}.th-panel{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:18px}.th-panel p{margin:8px 0}.th-panel .bar i{background:#5f8f76}.th-note{background:var(--sand);color:var(--ink);border-radius:6px 22px 22px 22px;padding:18px;border-top:8px solid var(--terra)}
+.th .th-act{background:var(--terra);color:#fff;border-radius:999px;padding:10px 16px;font-weight:600}.th .th-act:hover{background:var(--terra);filter:brightness(1.1)}
+@media(max-width:700px){.th-hero{grid-template-columns:1fr;padding:20px}.th-hero svg{max-width:240px}.th-stats{grid-template-columns:repeat(2,1fr)}.th .th-tile,.th .th-tile.w{grid-column:span 6;min-height:0}.th-low{grid-template-columns:1fr}}
+.msg{white-space:pre-wrap;padding:10px 12px;border-radius:14px;margin:8px 0;background:var(--bg);border:1px solid var(--bd)}.msg.u{background:color-mix(in srgb,var(--ac) 14%,var(--card));margin-left:15%}
+.mot{position:relative;overflow:hidden;display:flex;gap:18px;align-items:center;margin:0 0 16px;padding:22px 24px;border-radius:26px;color:#3b2410;background:linear-gradient(120deg,#fff1c9 0%,#ffd9b8 52%,#f9c6d9 100%);box-shadow:0 12px 30px rgba(214,110,60,.22)}
+.mot>svg{flex:none;width:92px;height:92px;margin:0;position:relative}.mot .rays{transform-origin:50px 50px;animation:spin 40s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.mot .txt{position:relative;min-width:0}.mot small{display:inline-block;background:rgba(255,255,255,.65);border-radius:999px;padding:3px 12px;font-weight:700;font-size:13px;color:#8a3b12}
+.mot blockquote{margin:10px 0 6px;font:700 clamp(19px,3.4vw,26px)/1.35 Georgia,'Times New Roman',serif}.mot p{margin:0;font-size:14px;color:#6b4326}
+.mot::after{content:'”';position:absolute;right:14px;bottom:-58px;font:700 170px/1 Georgia,serif;color:rgba(255,255,255,.5);pointer-events:none}
+@media(max-width:560px){.mot{flex-direction:column;text-align:center;padding:18px}.mot>svg{width:70px;height:70px}}
+@media(prefers-reduced-motion:reduce){.mot .rays{animation:none}}
+#authBox label,#pwBox label{display:block;margin:10px 0 0;font-size:14px;color:var(--mu)}
+#authBox input,#authBox select,#pwBox input,.vform input,.vform select{display:block;width:100%;font:inherit;padding:9px;margin-top:3px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}
+#authBox .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#authBox .chk{display:flex;gap:8px;align-items:center}#authBox .chk input{width:auto;margin:0}
+.err{color:var(--bad);min-height:22px;margin:8px 0 0}[hidden]{display:none!important}
+#pwBox{display:none;position:fixed;inset:0;z-index:22;background:rgba(10,15,30,.6);overflow:auto;padding:16px}#pwBox .card{max-width:360px;margin:40px auto}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}.vgrid .card{margin:0;padding:10px}
+.vthumb{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#1e293b}
+.vthumb img,.vthumb iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.vthumb button{position:absolute;inset:0;width:100%;border:0;background:rgba(0,0,0,.18);color:#fff;font-size:44px;border-radius:0}.vthumb button:hover{background:rgba(0,0,0,.35)}
+.vgrid h3{font-size:16px;margin:8px 0 2px}.vgrid a{color:var(--ac)}
+</style></head><body>
+<header><div class="in"><div class='logo'><span>Area<b>Lab</b> — Аудан зертханасы</span><button id='setBtn' onclick='toggleSet()'>Баптау</button></div><div id='setBox' class='card'><span id='who' class='mu'></span><span id='roleBtn' class='mu'></span><button onclick='pwOpen()'>Парольді өзгерту</button><button onclick='logout()'>Шығу</button><button id='mu' onclick='toggleMute()'></button></div><nav id="nav"></nav></div></header>
+<main class="in">
+<section id="home">
+<div class="card"><h1>Формуланы жаттама — өзің тап!</h1>
+<p>AreaLab-та аудан формулаларын дайын күйінде бермейміз. Фигураларды бөліп, жылжытып, біріктіріп, өлшемін өзгертіп, формуланың қайдан шыққанын өзің түсінесің. Тапсырмалар әр кіргенде жаңадан жасалады.</p>
+<div class="row"><button class="pri" onclick="show('lab')">Бастау</button><button onclick="daily()">Күн тапсырмасы</button></div></div>
+<div class="grid" id="cards"></div>
+</section>
+
+<section id="lab"><h2>Формула қайдан шықты?</h2>
+<div class="row" id="shapeBtns"></div>
+<div class="card"><div id="labSvg"></div><p id="labTx" style="min-height:52px"></p><div class="f" id="labF"></div>
+<div class="row"><button id="prev">← Артқа</button><button id="next" class="pri">Келесі қадам →</button><button id="rep">Қайта ойнату</button><button id="act" style="display:none">Өзің жасап көр</button><span class="mu" id="stepN"></span></div></div></section>
+
+<section id="play"><h2>Өзің жасап көр</h2>
+<div class="row" id="playBtns"></div>
+<div class="card"><p id="task"></p><div id="playSvg"></div><div id="sliders"></div><div class="f" id="playF"></div>
+<div class="row"><button class="pri" onclick="chkPlay()">Тексеру</button><button onclick="NEW.play()">Жаңа тапсырма</button></div><p class="ex" id="chk"></p></div></section>
+
+<section id="quiz"><h2>Біліміңді тексер</h2><p class="mu seedn"></p><div class='row' id='lvBtns'></div><div class='row'><button class='pri' onclick='NEW.quiz()'>Жаңа тапсырма</button><button id='focBtn' style='display:none' onclick='NEW.focus()'></button></div><div id="quizBox"></div></section>
+<section id="err"><h2>Қате қай жерде?</h2><p class="mu seedn"></p><p class="mu">Оқушының шешімінде қате бар. Оны тап.</p><div class="row"><button class="pri" onclick="NEW.err()">Жаңа тапсырма</button></div><div id="errBox"></div></section>
+<section id="life"><h2>Өмірдегі геометрия</h2><p class="mu seedn"></p><div class="row"><button class="pri" onclick="NEW.life()">Жаңа тапсырма</button></div><div id="lifeBox"></div></section>
+<section id='comp'><h2>Күрделі фигуралар</h2><p class='mu seedn'></p><p class='mu'>Фигураны бөліктерге бөл, әр бөліктің ауданын тап, сосын жалпы ауданды есепте.</p><div class='row'><button class='pri' onclick='NEW.comp()'>Жаңа тапсырма</button></div><div class='card'><div id='compSvg'></div><div class='row' id='compWays'></div><div id='compIn'></div></div></section>
+<section id='ai'><h2>AI математик</h2><p class='mu'>Сұрақ қой: көмекші дайын жауап бермей, өзің тауып шығаруға көмектеседі.</p><div class='row' id='aiChips'></div><div class='card'><div id='aiChat'></div><div class='row'><input type='text' id='aiIn' style='flex:1;min-width:160px;width:auto' placeholder='Сұрағыңды жаз'><button class='pri' onclick='aiSend()'>Жіберу</button></div></div></section>
+<section id='match'><h2>Формуланы сәйкестендір</h2><p class='mu'>Әр фигураға оның формуласын тап: сол жақтан фигураны, оң жақтан формуланы таңда.</p><div class='row'><button class='pri' onclick='NEW.match()'>Жаңа ойын</button></div><div id='matchBox'></div></section>
+<section id="blitz"><h2>Сайыс</h2><p class="mu">60 секундта неше есеп шығара аласың?</p><div class="row"><button class="pri" onclick="blitzStart()">Бастау</button></div><div id="blitzBox"></div></section>
+<section id="video"><h2>Видеосабақтар</h2><p class="mu">Тақырыпты таңда, сабақты көр, сосын сол тақырып бойынша жаттық.</p><div class="row" id="vTopics"></div><p class="mu" id="vCount"></p><div class="vgrid" id="vList"></div><div id="vAdmin"></div></section>
+<section id="build"><h2>Тапсырма құрастыру</h2><div id="buildBox"></div></section>
+<section id="tai"><h2>Мұғалімнің AI көмекшісі</h2><p class="mu" id="taiMode"></p><div class="row"><label class="mu">Тақырып <select id="taiTopic"></select></label></div><div class="row" id="taiChips"></div><div class="card"><div id="taiChat" aria-live="polite"></div><form class="row" id="taiForm"><input type="text" id="taiIn" style="flex:1;min-width:160px;width:auto" placeholder="Мысалы: трапециядан 5 сұрақ құрастыр"><button type="button" class="pri" id="taiGo">Жіберу</button></form></div></section>
+<section id="journal"><h2>Оқушылар журналы</h2><div id="journalBox"></div></section>
+<section id="tasks"><h2>Тапсырмалар</h2><div id="tasksBox"></div></section>
+<section id="teach"><h2>Жұмыс парағы және нұсқалар</h2><div id="teachBox"></div></section>
+<section id="me"><h2>Менің нәтижем</h2><div id="meBox"></div></section>
+</main>
+<div id='roleBox'><div class='card'><h2>Қош келдің!</h2><p>Сайтқа кім ретінде кіресің?</p><div class='row' style='justify-content:center'><button class='pri' onclick='setRole(1)'>Оқушы</button><button onclick='setRole(2)'>Мұғалім</button></div><p class='mu'>Мұғалім бөлімі мен жұмыс парағы тек мұғалімге көрінеді.</p></div></div><div id='toast'></div>
+<div id='pwBox'><form class='card' id='pwForm'><h3>Парольді өзгерту</h3><label>Ескі пароль<input type='password' id='pwOld' autocomplete='current-password' required></label><label>Жаңа пароль<input type='password' id='pwNew' autocomplete='new-password' required></label><p class='err' id='pwErr'></p><div class='row'><button type='button' class='pri' id='pwGo'>Сақтау</button><button type='button' id='pwNo'>Жабу</button></div></form></div>
+<div id='authBox'><form class='card' id='authForm' novalidate><h2>AreaLab</h2><div class='tabs'><button type='button' id='tabIn'>Кіру</button><button type='button' id='tabUp'>Тіркелу</button></div>
+<div class='up'><label>Аты-жөні (міндетті емес)<input id='aName' maxlength='60' autocomplete='name'></label></div>
+<label>Логин<input id='aLogin' autocomplete='username' autocapitalize='none' spellcheck='false'></label>
+<label>Пароль<input type='password' id='aPass' autocomplete='current-password'></label>
+<div class='up'><label>Парольді қайтала<input type='password' id='aPass2' autocomplete='new-password'></label><label>Кім ретінде тіркелесің?<select id='aRole'><option value='student'>Оқушы</option><option value='teacher'>Мұғалім</option></select></label></div>
+<label class='chk'><input type='checkbox' id='aShow'>Парольді көрсету</label><label class='chk'><input type='checkbox' id='aKeep'>Мені есте сақта</label>
+<p class='err' id='aErr' role='alert'></p><button type='button' class='pri' id='aGo' style='width:100%'></button>
+<p class='mu' style='font-size:13px'>Аккаунт пен нәтиже осы құрылғының браузерінде ғана сақталады. Басқа сайттарда қолданатын пароліңді енгізбе.</p></form></div><div id="pr"></div>
+<script>
+const $=s=>document.querySelector(s);
+let sc={},me=null;
+const MEM={};
+const ST={get(k){try{const v=localStorage.getItem(k);if(v!==null)return v}catch(e){}return MEM[k]??null},set(k,v){MEM[k]=v;try{localStorage.setItem(k,v)}catch(e){}},del(k){delete MEM[k];try{localStorage.removeItem(k)}catch(e){}}};
+const jget=(k,d)=>{try{return JSON.parse(ST.get(k))??d}catch(e){return d}};
+const cloudId=l=>/^[a-z0-9_]{1,40}$/.test(l)?l:'h'+sha256(l).slice(0,32);
+const dataKey=()=>'arealab:u:'+me;
+function save(k,v){sc[k]=v;if(me)ST.set(dataKey(),JSON.stringify(sc));if(k==='seen'||k==='best')checkBadges()}
+function inc(k){save(k,(sc[k]||0)+1);checkBadges()}
+const cfg={lvl:0,n:5,seed:''};let rnd=Math.random;
+function mb(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hs(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function seedFor(k){rnd=cfg.seed?mb(hs(cfg.seed+k+cfg.lvl+cfg.n)):Math.random}
+const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=n=>String(+(+n).toFixed(3)).replace('.',',');
+const B='rgba(47,111,237,.25)',O='rgba(245,158,11,.45)';
+const P=(p,f,d)=>`<polygon points="${p}" fill="${f}" stroke="var(--ac)" stroke-width="2"${d?' stroke-dasharray="6 4"':''}/>`;
+const L=(a,b,c,d,col)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${col||'var(--ac2)'}" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+const T=(x,y,t)=>`<text x="${x}" y="${y}" fill="currentColor" font-size="14" text-anchor="middle">${t}</text>`;
+const A=c=>`<g class="an">${c}</g>`;
+const MV=(p,f,tr)=>`<polygon points="${p}" fill="${f}" stroke="var(--ac)" stroke-width="2"><animateTransform attributeName="transform" type="translate" from="0 0" to="${tr}" dur="1.4s" begin="0.4s" fill="freeze"/></polygon>`;
+const RT=(p,f,c)=>`<polygon points="${p}" fill="${f}" stroke="var(--ac)" stroke-width="2"><animateTransform attributeName="transform" type="rotate" from="0 ${c}" to="180 ${c}" dur="1.6s" begin="0.4s" fill="freeze"/></polygon>`;
+const S=(w,h,c)=>`<svg viewBox="0 0 ${w} ${h}" style="width:100%;max-width:440px">${c}</svg>`;
+const KS=['rect','tri','par','trap','rho'];
+const NM={rect:'Тіктөртбұрыш',tri:'Үшбұрыш',par:'Параллелограмм',trap:'Трапеция',rho:'Ромб'};
+const GN={rect:'Тіктөртбұрыштың',tri:'Үшбұрыштың',par:'Параллелограмның',trap:'Трапецияның',rho:'Ромбтың'};
+const F={rect:'S = a · b',tri:'S = a · h / 2',par:'S = a · h',trap:'S = (a + b) · h / 2',rho:'S = d₁ · d₂ / 2'};
+const EX={rect:'Қатар мен баған санын көбейтеміз.',tri:'Үшбұрыш — тіктөртбұрыштың жартысы.',par:'Үшбұрышты қиып жылжытсақ, тіктөртбұрыш шығады.',trap:'Екі трапеция параллелограмм құрайды, трапеция — оның жартысы.',rho:'Ромб — диагональдарынан құралған тіктөртбұрыштың жартысы.'};
+const AR={rect:v=>v[0]*v[1],tri:v=>v[0]*v[1]/2,par:v=>v[0]*v[1],trap:v=>(v[0]+v[1])*v[2]/2,rho:v=>v[0]*v[1]/2};
+const D={rect:v=>`Тіктөртбұрыштың ұзындығы ${v[0]}, ені ${v[1]}.`,tri:v=>`Үшбұрыштың табаны ${v[0]}, биіктігі ${v[1]}.`,par:v=>`Параллелограмның табаны ${v[0]}, биіктігі ${v[1]}.`,trap:v=>`Трапецияның табандары ${v[0]} және ${v[1]}, биіктігі ${v[2]}.`,rho:v=>`Ромбтың диагональдары ${v[0]} және ${v[1]}.`};
+const E2={rect:v=>`${v[0]} · ${v[1]}`,tri:v=>`${v[0]} · ${v[1]} / 2`,par:v=>`${v[0]} · ${v[1]}`,trap:v=>`(${v[0]} + ${v[1]}) · ${v[2]} / 2`,rho:v=>`${v[0]} · ${v[1]} / 2`};
+const RV={rect:()=>[ri(3,12),ri(2,9)],tri:()=>[ri(4,14),2*ri(2,6)],par:()=>[ri(4,12),ri(3,9)],trap:()=>[ri(2,6),ri(7,12),2*ri(2,5)],rho:()=>[2*ri(3,6),ri(3,9)]};
+const WR={rect:v=>[v[0]+v[1],2*(v[0]+v[1])],tri:v=>[v[0]*v[1],v[0]+v[1]],par:v=>[v[0]*v[1]/2,v[0]+v[1]],trap:v=>[(v[0]+v[1])*v[2],v[0]*v[2]/2],rho:v=>[v[0]*v[1],v[0]+v[1]]};
+
+const TABS=[['home','Басты бет'],['lab','Формула зертханасы'],['play','Өзің жасап көр'],['quiz','Біліміңді тексер'],['err','Қате қай жерде?'],['life','Өмірдегі геометрия'],['comp','Күрделі фигуралар'],['match','Сәйкестендір'],['ai','AI математик'],['blitz','Сайыс'],['teach','Мұғалімге'],['me','Менің нәтижем']];
+$('#nav').innerHTML=TABS.map(t=>`<button data-t="${t[0]}" onclick="show('${t[0]}')">${t[1]}</button>`).join('');
+window.renderCards=()=>$('#cards').innerHTML=TABS.slice(1).filter(t=>t[0]!=='teach'||sc.role==='teacher').map(t=>`<div class="card"><h3>${t[1]}</h3><button onclick="show('${t[0]}')">Ашу</button></div>`).join('');
+function show(t){clearInterval(bz.i);if(t==='teach'&&sc.role!=='teacher')t='home';accent(t);document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='me')renderMe();if(NEW[t])NEW[t]();scrollTo(0,0)}
+
+/* ---- Formula lab (animated steps) ---- */
+let grid='';for(let i=0;i<=6;i++)grid+=L(20+i*30,15,20+i*30,135,'var(--bd)');for(let j=0;j<=4;j++)grid+=L(20,15+j*30,200,15+j*30,'var(--bd)');
+const RC='20,20 180,20 180,120 20,120',PAR='60,120 180,120 220,20 60,20',TR='20,120 180,120 140,20 60,20',RH='20,75 120,15 220,75 120,135';
+const cells=()=>{let c='';for(let i=0;i<4;i++)for(let j=0;j<6;j++)c+=`<rect class="an" style="animation-delay:${(i*6+j)*80}ms" x="${20+j*30}" y="${15+i*30}" width="30" height="30" fill="${B}"/>`;return c};
+const SH={
+rect:{f:F.rect,st:()=>[
+ [S(220,150,P('20,15 200,15 200,135 20,135','none')+grid),'Торкөздерден құралған тіктөртбұрыш. Көлденеңінен 6, тігінен 4 торкөз бар.'],
+ [S(220,150,cells()+grid+P('20,15 200,15 200,135 20,135','none')+A(T(110,10,'a = 6')+T(10,78,'4'))),'Әр қатарда 6 торкөз, ондай 4 қатар: 6 · 4 = 24 торкөз. Қатар мен баған санын көбейтеміз.']]},
+tri:{f:F.tri,st:()=>[
+ [S(200,140,P(RC,B)),'Алдымен тіктөртбұрыш: ауданы a · h.'],
+ [S(200,140,P(RC,B)+A(L(20,120,180,20))),'Диагональ жүргіземіз.'],
+ [S(210,150,MV('20,120 180,120 180,20',B,'8 8')+MV('20,120 180,20 20,20',O,'-8 -8')),'Екі тең үшбұрыш шықты: ауданы бірдей. Демек, әрқайсысы тіктөртбұрыштың жартысы.']]},
+par:{f:F.par,st:()=>[
+ [S(260,140,P('20,120 180,120 220,20 60,20',B)),'Параллелограмм берілген.'],
+ [S(260,140,P(PAR,B)+A(P('20,120 60,120 60,20',O)+L(60,20,60,120))),'Биіктік жүргіземіз. Сол жақтағы үшбұрышты қиып аламыз.'],
+ [S(260,140,P(PAR,B)+L(60,20,60,120,'var(--bd)')+MV('20,120 60,120 60,20',O,'160 0')),'Үшбұрышты оң жаққа жылжытамыз — тіктөртбұрыш шықты. Ауданы өзгермеді: S = a · h.']]},
+trap:{f:F.trap,st:()=>[
+ [S(340,150,P(TR,B)),'Табандары a (жоғарғы) және b (төменгі) трапеция.'],
+ [S(340,150,P(TR,B)+RT(TR,O,'160 70')),'Дәл осындай екінші трапецияны 180° бұрып, жанына қоямыз.'],
+ [S(340,150,P('20,120 260,120 300,20 60,20',B)+A(L(140,20,180,120,'var(--bd)')+T(140,142,'табаны a + b'))),'Параллелограмм шықты: табаны a + b, биіктігі h. Ауданы (a + b) · h, ал трапеция — оның жартысы.']]},
+rho:{f:F.rho,st:()=>[
+ [S(240,150,P(RH,B)),'Ромб берілген.'],
+ [S(240,150,P(RH,B)+A(L(20,75,220,75)+L(120,15,120,135))),'Диагональдарды жүргіземіз: 4 тікбұрышты үшбұрыш шықты.'],
+ [S(240,150,P(RH,B)+A(P('20,15 220,15 220,135 20,135','none',1)+T(120,10,'d₁')+T(232,78,'d₂'))),'Төрт үшбұрыш сыртқы бұрыштарды толтырады: ромб — d₁ × d₂ тіктөртбұрышының жартысы.']]}};
+let act=1,cur='rect',stp=0,seen=new Set(sc.seen||[]);
+$('#shapeBtns').innerHTML=KS.map(k=>`<button data-k="${k}" onclick="pick('${k}')">${NM[k]}</button>`).join('');
+function pick(k){cur=k;stp=0;renderLab()}
+function labAct(){$('#prev').disabled=$('#next').disabled=true;$('#stepN').textContent='';$('#labF').textContent='';
+ if(cur==='par'){$('#labSvg').innerHTML=S(260,140,P(PAR,B)+P('180,120 220,120 220,20','none',1)+`<polygon id="dg" points="20,120 60,120 60,20" fill="${O}" stroke="var(--ac)" stroke-width="2" style="cursor:grab;touch-action:none"/>`);
+  $('#labTx').textContent='Қызғылт үшбұрышты сүйреп, үзік сызықпен белгіленген жерге апар.';
+  const g=$('#dg'),sv=g.ownerSVGElement;let on=0,ox=0,oy=0;
+  const pt=e=>{const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(sv.getScreenCTM().inverse())};
+  g.onpointerdown=e=>{on=1;g.setPointerCapture(e.pointerId);const p=pt(e);ox=p.x-(+g.dataset.x||0);oy=p.y-(+g.dataset.y||0)};
+  g.onpointermove=e=>{if(!on)return;const p=pt(e),x=p.x-ox,y=p.y-oy;g.dataset.x=x;g.dataset.y=y;g.setAttribute('transform',`translate(${x} ${y})`)};
+  g.onpointerup=()=>{on=0;const x=+g.dataset.x||0,y=+g.dataset.y||0;if(Math.abs(x-160)<14&&Math.abs(y)<14){g.setAttribute('transform','translate(160 0)');g.onpointerdown=null;$('#labTx').textContent='Тіктөртбұрыш шықты! Ауданы өзгермеді.';$('#labF').innerHTML=`<span class="an">${F.par}</span>`;seen.add('par');save('seen',[...seen])}}}
+ else{$('#labSvg').innerHTML=S(340,150,P(TR,B)+`<polygon id="rt" points="${TR}" fill="${O}" stroke="var(--ac)" stroke-width="2"/>`);
+  $('#labTx').innerHTML='Жүгірткімен екінші трапецияны 180° бұр.<div class="sl"><span>Бұрыш</span><input type="range" min="0" max="180" value="0" id="ang"><b id="av">0°</b></div>';
+  $('#ang').oninput=e=>{const a=+e.target.value;$('#rt').setAttribute('transform',`rotate(${a} 160 70)`);$('#av').textContent=a+'°';if(a>=178){$('#labF').innerHTML=`<span class="an">${F.trap}</span>`;seen.add('trap');save('seen',[...seen])}else $('#labF').textContent=''}}}
+function renderLab(){const ok=true;$('#act').style.display=ok?'':'none';$('#act').textContent=act?'Анимацияны көру':'Өзің жасап көр';
+ document.querySelectorAll('#shapeBtns button').forEach(b=>b.classList.toggle('on',b.dataset.k===cur));if(act&&ok){cur==='rect'?rectAct():labAct();return}
+ const s=SH[cur],st=s.st(),n=st.length;
+ $('#labSvg').innerHTML=st[stp][0];$('#labTx').textContent=st[stp][1];
+ $('#labF').innerHTML=stp===n-1?`<span class="an">${s.f}</span>`:'';$('#stepN').innerHTML=Array.from({length:n},(_,i)=>`<button class='${i===stp?'on':''}' onclick='goStep(${i})'>${i+1}</button>`).join(' ');
+ $('#prev').disabled=stp===0;$('#next').disabled=stp===n-1;
+ document.querySelectorAll('#shapeBtns button').forEach(b=>b.classList.toggle('on',b.dataset.k===cur));
+ if(stp===n-1){seen.add(cur);save('seen',[...seen])}}
+$('#prev').onclick=()=>{stp--;renderLab()};$('#next').onclick=()=>{stp++;renderLab()};$('#rep').onclick=renderLab;$('#act').onclick=()=>{act=!act;renderLab()};
+
+/* ---- Generative play ---- */
+const U=16,Y=190;
+const PL={
+rect:{s:[['a',1,10],['b',1,10]],d:v=>P(`20,${Y} ${20+v[0]*U},${Y} ${20+v[0]*U},${Y-v[1]*U} 20,${Y-v[1]*U}`,B)},
+tri:{s:[['a (табан)',1,10],['h (биіктік)',1,10],['төбенің орны',0,10]],d:v=>{const x=20+v[2]*U,y=Y-v[1]*U;return P(`20,${Y} ${20+v[0]*U},${Y} ${x},${y}`,B)+L(x,y,x,Y)}},
+par:{s:[['a (табан)',1,10],['h (биіктік)',1,10],['көлбеулік',-4,4]],d:v=>{const o=84,s=v[2]*U,y=Y-v[1]*U;return P(`${o},${Y} ${o+v[0]*U},${Y} ${o+v[0]*U+s},${y} ${o+s},${y}`,B)+L(o+s,y,o+s,Y)}},
+trap:{s:[['a (жоғарғы)',1,10],['b (төменгі)',1,10],['h (биіктік)',1,10]],d:v=>{const y=Y-v[2]*U,x=20+(v[1]-v[0])/2*U;return P(`20,${Y} ${20+v[1]*U},${Y} ${x+v[0]*U},${y} ${x},${y}`,B)+L(x,y,x,Y)}},
+rho:{s:[['d₁',2,10],['d₂',2,10]],d:v=>{const w=v[0]*U,h=v[1]*U,cx=20+w/2,cy=Y-h/2;return P(`20,${cy} ${cx},${Y-h} ${20+w},${cy} ${cx},${Y}`,B)+L(20,cy,20+w,cy)+L(cx,Y-h,cx,Y)}}};
+$('#playBtns').innerHTML=KS.map(k=>`<button data-k="${k}" onclick="genPlay('${k}')">${NM[k]}</button>`).join('');
+let pk,pv,pT,pdone;
+function genPlay(k){pk=k||KS[ri(0,4)];const g=PL[pk];pT=AR[pk](g.s.map(s=>ri(s[1],s[2])));
+ do{pv=g.s.map(s=>ri(s[1],s[2]))}while(AR[pk](pv)===pT);pdone=0;
+ $('#sliders').innerHTML=g.s.map((s,i)=>`<div class="sl"><span>${s[0]}</span><input type="range" min="${s[1]}" max="${s[2]}" value="${pv[i]}" oninput="pu(${i},this.value)"><b id="o${i}">${pv[i]}</b></div>`).join('');
+ $('#task').textContent=`Ауданы ${fmt(pT)} болатын ${NM[pk].toLowerCase()} жаса. Жүгірткілерді жылжытып көр.`;$('#chk').textContent='';
+ document.querySelectorAll('#playBtns button').forEach(b=>b.classList.toggle('on',b.dataset.k===pk));pu()}
+function pu(i,x){if(i!==undefined){pv[i]=+x;$('#o'+i).textContent=x}
+ $('#playSvg').innerHTML=S(340,200,PL[pk].d(pv));$('#playF').textContent=`S = ${F[pk].split('= ')[1]} = ${fmt(AR[pk](pv))}`}
+function chkPlay(){const a=AR[pk](pv),x=$('#chk');
+ if(Math.abs(a-pT)<1e-9){x.textContent='Дұрыс! Аудан дәл '+fmt(pT)+'.';beep(1);if(!pdone){pdone=1;inc('play')}}
+ else x.textContent=`Қазір S = ${fmt(a)}, ал керегі ${fmt(pT)}. ${a<pT?'Өлшемдерді үлкейтіп көр.':'Өлшемдерді кішірейтіп көр.'}`}
+
+/* ---- Generative quizzes ---- */
+function mkQ(q,ok,wr,e){const o=sh([ok,...wr]);return{q,o,c:o.indexOf(ok),e}}
+function genQuizOld(){const it=[];
+ for(let i=0;i<2;i++){const k=KS[ri(0,4)],v=RV[k](),c=AR[k](v);let w=[...new Set(WR[k](v).filter(x=>x!==c))];while(w.length<2)w.push(c+ri(2,6));
+  it.push(mkQ(`${D[k](v)} Ауданы қандай?`,fmt(c),w.slice(0,2).map(fmt),`${F[k]} = ${E2[k](v)} = ${fmt(c)}.`))}
+ sh(KS).slice(0,2).forEach(k=>it.push(mkQ(`${GN[k]} ауданының формуласы қайсысы?`,F[k],sh(KS.filter(x=>x!==k)).slice(0,2).map(x=>F[x]),EX[k])));
+ if(Math.random()<.5){const k=['rect','tri','par'][ri(0,2)],f=ri(2,4);it.push(mkQ(`${GN[k]} бір қабырғасын (табанын) ${f} есе үлкейттік, биіктігі өзгермеді. Ауданы қалай өзгереді?`,`${f} есе өседі`,['өзгермейді',`${f*f} есе өседі`],'Аудан табанға түзу пропорционал.'))}
+ else it.push(mkQ('Параллелограмның көлбеулігін өзгерттік, табаны мен биіктігі тұрақты. Ауданы қалай өзгереді?','өзгермейді',['өседі','кемиді'],'Көлбеу үшбұрышты жылжытсақ та, тіктөртбұрыш шығады: S = a · h.'));
+ return sh(it)}
+const ER=[
+()=>{const [h,s]=[[12,13],[6,10],[8,10],[9,15],[12,15],[15,17]][ri(0,5)],a=2*ri(3,7);return mkQ(`Үшбұрыштың табаны ${a} см, көлбеу қабырғасы ${s} см, биіктігі ${h} см. Оқушы: S = ${a} · ${s} / 2 = ${a*s/2} см². Қате неде?`,'Көлбеу қабырғаны биіктік ретінде алған',['Нәтижені екіге бөлмеген','Табанды қате алған'],`Биіктік — төбеден табанға түсірілген перпендикуляр. Дұрысы: ${a} · ${h} / 2 = ${a*h/2} см².`)},
+()=>{const a=ri(2,6),b=ri(7,12),h=2*ri(2,5);return mkQ(`Трапецияның табандары ${a} және ${b}, биіктігі ${h}. Оқушы: S = (${a} + ${b}) · ${h} = ${(a+b)*h}. Қате неде?`,'Нәтижені екіге бөлмеген',['Табандарды қоспаған','Биіктікті алмаған'],`Формулада «/ 2» бар: (${a} + ${b}) · ${h} / 2 = ${(a+b)*h/2}.`)},
+()=>{const a=ri(6,12),h=ri(3,6),s=h+ri(2,4);return mkQ(`Параллелограмның табаны ${a}, көлбеу қабырғасы ${s}, биіктігі ${h}. Оқушы: S = ${a} · ${s} = ${a*s}. Қате неде?`,'Көлбеу қабырғаны биіктік ретінде алған',['Нәтижені екіге бөлмеген','Табанды қате алған'],`Аудан табан мен биіктікке тәуелді: ${a} · ${h} = ${a*h}.`)},
+()=>{const d=2*ri(3,6),e=ri(3,9);return mkQ(`Ромбтың диагональдары ${d} және ${e}. Оқушы: S = ${d} · ${e} = ${d*e}. Қате неде?`,'Нәтижені екіге бөлмеген',['Диагональдарды қоспаған','Қабырғаны алмаған'],`Ромб — d₁ · d₂ тіктөртбұрышының жартысы: ${d} · ${e} / 2 = ${d*e/2}.`)},
+()=>{const a=ri(5,9),b=a+ri(1,3);return mkQ(`Тіктөртбұрыштың ені ${a}, ұзындығы ${b}. Оқушы: S = 2 · (${a} + ${b}) = ${2*(a+b)}. Қате неде?`,'Периметр формуласын қолданған',['Нәтижені екіге бөлмеген','Бір қабырғаны ғана алған'],`Аудан: S = a · b = ${a} · ${b} = ${a*b}.`)}];
+const genErrOld=()=>sh(ER).slice(0,Math.min(cfg.n,5)).map(f=>f());
+let CUR={};
+function render(box,key,items){CUR[key]=items;$(box).innerHTML=items.map((q,i)=>`<div class="card"><h3>${i+1}. ${q.q}</h3>${q.o.map((o,j)=>`<button class="opt" onclick="ans('${box}','${key}',${i},${j})">${o}</button>`).join('')}<div class="ex"></div></div>`).join('')}
+function ans(box,key,i,j){const q=CUR[key][i],c=document.querySelectorAll(box+' .card')[i];if(c.dataset.d)return;c.dataset.d=1;
+ c.querySelectorAll('.opt').forEach((b,k)=>{if(k===q.c)b.classList.add('ok');else if(k===j)b.classList.add('no')});
+ const ex=c.querySelector('.ex'),ok=j===q.c;ex.textContent=(ok?'Дұрыс! ':'Қате. ')+q.e;recT(topicOf(q),q.l||0,ok);beep(ok);if(ok)inc(key);else{const b=document.createElement('button');b.textContent='AI түсіндірсін';b.style.marginLeft='8px';b.onclick=()=>askAI(txt(q)+' Мен «'+q.o[j]+'» деп жауап бердім. Қатемді түсіндір.');ex.appendChild(b)}}
+
+/* ---- Generative real-life problems ---- */
+const LT=[
+()=>{const a=ri(4,9),b=ri(3,7)+(ri(0,1)?.5:0);return{t:`Бөлменің еденінің өлшемі ${fmt(a)} м × ${fmt(b)} м. Қанша м² ламинат керек?`,a:a*b,h:'тіктөртбұрыш: S = a · b'}},
+()=>{const a=[.6,.8,1,1.2][ri(0,3)],h=[.5,.7,.9,1][ri(0,3)];return{t:`Үшбұрышты жол белгісінің табаны ${fmt(a)} м, биіктігі ${fmt(h)} м. Ауданы (м²)?`,a:a*h/2,h:'үшбұрыш: S = a · h / 2'}},
+()=>{const a=ri(6,10),b=ri(11,16),h=2*ri(2,3);return{t:`Шатырдың трапеция тәрізді бөлігінің табандары ${a} м және ${b} м, биіктігі ${h} м. Ауданы (м²)?`,a:(a+b)*h/2,h:'трапеция: S = (a + b) · h / 2'}},
+()=>{const a=2*ri(3,6),b=ri(4,9);return{t:`Бақшаның ромб тәрізді бөлігінің диагональдары ${a} м және ${b} м. Ауданы (м²)?`,a:a*b/2,h:'ромб: S = d₁ · d₂ / 2'}},
+()=>{const a=ri(4,9),h=ri(2,5);return{t:`Гүлзар параллелограмм пішінді: табаны ${a} м, биіктігі ${h} м. Ауданы (м²)?`,a:a*h,h:'параллелограмм: S = a · h'}},
+()=>{const a=ri(5,8),b=3,c=ri(1,2),d=ri(1,2);return{t:`Қабырғасының ұзындығы ${a} м, биіктігі ${b} м. Ішінде ${c} м × ${d} м терезе бар. Бояуға қанша м² керек?`,a:a*b-c*d,h:'тіктөртбұрыш ауданынан терезе ауданын алып таста'}}];
+function genLife(){CUR.life=sh(LT).slice(0,Math.min(cfg.n,6)).map(f=>f());$('#lifeBox').innerHTML=CUR.life.map((t,i)=>`<div class="card"><h3>${i+1}. ${t.t}</h3><div class="row"><input type="text" id="l${i}" inputmode="decimal" placeholder="жауабы"><button onclick="lc(${i})">Тексеру</button></div><div class="ex" id="lx${i}"></div></div>`).join('')}
+function lc(i){const t=CUR.life[i],v=num($('#l'+i).value),x=$('#lx'+i);if(isNaN(v)){x.textContent='Жауапты санмен жаз, мысалы 12,5';return}
+ if(Math.abs(v-t.a)<0.006){x.textContent='Дұрыс! Жауабы: '+fmt(t.a);beep(1);if(!t.d){t.d=1;inc('life')}}else{beep(0);x.textContent='Қайта көр. Кеңес: '+t.h}}
+
+const NEW={play:()=>{rnd=Math.random;genPlay()},quiz:()=>{seedFor('q');render('#quizBox','quiz',genQuiz());note();lvUI()},err:()=>{seedFor('e');render('#errBox','err',genErr().map(x=>(x.l=4,x)));note()},life:()=>{seedFor('l');genLife();note()},teach:()=>teachUI(),comp:()=>{seedFor('c');genComp()},ai:()=>drawChat(),focus:()=>{if(!foc)return;rnd=Math.random;render('#quizBox','quiz',genFocus(foc))}};
+
+/* ---- Task types by level ---- */
+function G_cp(k0){const k=k0||KS[ri(0,4)],v=RV[k](),c=AR[k](v);let w=[...new Set(WR[k](v).filter(x=>x!==c))];while(w.length<2)w.push(c+ri(2,6));return mkQ(`${D[k](v)} Ауданы қандай?`,fmt(c),w.slice(0,2).map(fmt),`1) Формула: ${F[k]}. 2) Қоямыз: S = ${E2[k](v)}. 3) Есептейміз: S = ${fmt(c)}.`)}
+function G_fm(){const k=KS[ri(0,4)];return mkQ(`${GN[k]} ауданының формуласы қайсысы?`,F[k],sh(KS.filter(x=>x!==k)).slice(0,2).map(x=>F[x]),EX[k])}
+function G_sc(){if(ri(0,1)){const k=['rect','tri','par'][ri(0,2)],f=ri(2,4);return mkQ(`${GN[k]} табанын ${f} есе үлкейттік, биіктігі өзгермеді. Ауданы қалай өзгереді?`,`${f} есе өседі`,['өзгермейді',`${f*f} есе өседі`],'Аудан табанға түзу пропорционал.')}return mkQ('Параллелограмның көлбеулігін өзгерттік, табаны мен биіктігі тұрақты. Ауданы қалай өзгереді?','өзгермейді',['өседі','кемиді'],'Көлбеу үшбұрышты жылжытсақ та, тіктөртбұрыш шығады: S = a · h.')}
+const UN=[[10000,'м²','см²'],[10000,'га','м²'],[100,'м²','дм²'],[100,'дм²','см²']];
+function G_un(){const [f,fr,to]=UN[ri(0,3)],a=ri(2,9);return mkQ(`${a} ${fr} неше ${to}?`,fmt(a*f),[fmt(a*f/10),fmt(a*f*10)],`1 ${fr} = ${f} ${to}, сондықтан ${a} · ${f} = ${a*f}.`)}
+function G_inv(){const t=ri(0,3);let q,c,w,e;
+ if(t===0){const a=ri(3,9),b=ri(3,9),S=a*b;q=`Тіктөртбұрыштың ауданы ${S}, бір қабырғасы ${a}. Екінші қабырғасы?`;c=b;w=[S-a,S*a];e=`S = a · b, сондықтан b = S / a = ${S} / ${a} = ${b}.`}
+ else if(t===1){const a=ri(4,10),h=ri(3,8),S=a*h/2;q=`Үшбұрыштың ауданы ${fmt(S)}, табаны ${a}. Биіктігі?`;c=h;w=[S/a,S*a];e=`S = a · h / 2, сондықтан h = 2S / a = ${fmt(2*S)} / ${a} = ${h}.`}
+ else if(t===2){const a=ri(4,10),h=ri(3,8),S=a*h;q=`Параллелограмның ауданы ${S}, табаны ${a}. Биіктігі?`;c=h;w=[2*h,S-a];e=`S = a · h, сондықтан h = S / a = ${S} / ${a} = ${h}.`}
+ else{const a=2*ri(3,6),b=ri(3,9),S=a*b/2;q=`Ромбтың ауданы ${S}, бір диагоналі ${a}. Екінші диагоналі?`;c=b;w=[S/a,S*a];e=`S = d₁ · d₂ / 2, сондықтан d₂ = 2S / d₁ = ${2*S} / ${a} = ${b}.`}
+ w=[...new Set(w.filter(x=>x!==c))];while(w.length<2)w.push(c+ri(1,5));return mkQ(q,fmt(c),w.slice(0,2).map(fmt),e)}
+function G_comp(){const A=ri(6,12),Bb=ri(5,9),C=ri(2,A-3),Dd=ri(2,Bb-2),s=14,ox=10,oy=10;
+ const p=[[0,0],[A-C,0],[A-C,Dd],[A,Dd],[A,Bb],[0,Bb]].map(q=>`${ox+q[0]*s},${oy+q[1]*s}`).join(' ');
+ const c=A*Bb-C*Dd;let w=[...new Set([A*Bb+C*Dd,(A-C)*(Bb-Dd)].filter(x=>x!==c))];while(w.length<2)w.push(c+ri(2,6));
+ return mkQ(`Үлкен тіктөртбұрыштан (${A} × ${Bb}) бұрышындағы ${C} × ${Dd} тіктөртбұрыш қиып алынды. Қалған фигураның ауданы?<svg viewBox="0 0 ${A*s+20} ${Bb*s+20}" style="width:${A*s+20}px;max-width:100%;margin:8px 0">${P(p,B)}</svg>`,fmt(c),w.slice(0,2).map(fmt),`${A} · ${Bb} − ${C} · ${Dd} = ${A*Bb} − ${C*Dd} = ${c}.`)}
+function genQuiz(){const it=[];for(let i=0;i<cfg.n;i++){const l=cfg.lvl||ri(1,6),f=LG[l][ri(0,LG[l].length-1)],x=f();x.l=l;it.push(x)}return it}
+function note(){document.querySelectorAll('.seedn').forEach(e=>e.textContent=cfg.seed?`Тапсырма коды: ${cfg.seed}. Бір код бойынша тапсырмалар әрдайым бірдей.`:'')}
+function daily(){cfg.seed='kun-'+new Date().toISOString().slice(0,10);show('quiz')}
+
+/* ---- Teacher ---- */
+function teachUI(){const b=(l,on,f)=>`<button class="${on?'pri':''}" onclick="${f}">${l}</button>`;
+ $('#teachBox').innerHTML=`<div class="card"><h3>Деңгей</h3><div class="row">${LVN.map((l,i)=>b(l,cfg.lvl===i,`cfg.lvl=${i};teachUI()`)).join('')}</div><p class="mu">Деңгейлер: білу, түсіну, қолдану, талдау, жинақтау, зерттеу. «Аралас» барлығын араластырады.</p><h3>Тақырып</h3><div class="row">${['',...KS].map(k=>b(k?NM[k]:'Аралас',(cfg.tp||'')===k,`cfg.tp='${k}';teachUI()`)).join('')}</div><h3>Тапсырма саны</h3><div class="row">${[3,5,8].map(n=>b(n,cfg.n===n,`cfg.n=${n};teachUI()`)).join('')}</div></div>
+<div class="card"><h3>Нұсқа коды</h3><p class="mu">Бір кодты енгізсе, барлық оқушыға бірдей тапсырмалар шығады.</p><div class="row"><input type="text" id="cd" value="${cfg.seed}" placeholder="мысалы 7А-1"><button onclick="cfg.seed=$('#cd').value.trim();teachUI()">Қолдану</button><button onclick="cfg.seed=String(1000+Math.floor(Math.random()*9000));teachUI()">Кездейсоқ код</button><button onclick="cfg.seed='';teachUI()">Кодсыз</button></div><p class="mu seedn"></p></div>
+<div class="card"><h3>Жұмыс парағы</h3><p class="mu">Ағымдағы деңгей мен код бойынша парақ жасалады, соңында жауаптар беті бар. Басып шығару терезесінде «PDF ретінде сақтау» таңдауға болады.</p><button class="pri" onclick="printWS()">Жұмыс парағын шығару</button></div>`;note()}
+function printWS(){seedFor('ws');const q=genQuiz(),e=genErr(),l=genLife2(),Lt='АБВГ';let h=`<h1>AreaLab — жұмыс парағы</h1><p>Аты-жөні: ______________ Сынып: ______ ${cfg.seed?'Код: '+cfg.seed:''}</p><h2>1. Тест</h2>`,k1=[],k2=[];
+ q.forEach((x,i)=>{h+=`<p><b>${i+1}.</b> ${x.q}</p>`+x.o.map((o,j)=>`<div class="opt-p">${Lt[j]}) ${o}</div>`).join('');k1.push(`${i+1}-${Lt[x.c]}`)});
+ h+='<h2>2. Қатені тап</h2>';e.forEach((x,i)=>{h+=`<p><b>${i+1}.</b> ${x.q}</p>`+x.o.map((o,j)=>`<div class="opt-p">${Lt[j]}) ${o}</div>`).join('');k2.push(`${i+1}-${Lt[x.c]}`)});
+ h+='<h2>3. Есептер</h2>';l.forEach((x,i)=>h+=`<p><b>${i+1}.</b> ${x.t}</p><p>Жауабы: ____________</p>`);
+ h+=`<div style="page-break-before:always"><h2>Жауаптар</h2><p>Тест: ${k1.join(', ')}</p><p>Қатені тап: ${k2.join(', ')}</p><p>Есептер: ${l.map((x,i)=>`${i+1}) ${fmt(x.a)}`).join('; ')}</p></div>`;
+ $('#pr').innerHTML=h;try{print()}catch(x){alert('Басып шығару осы терезеде ашылмады. Сайтты жеке бетте ашып қайталап көр.')}}
+function genLife2(){return sh(LT).slice(0,Math.min(cfg.n,6)).map(f=>f())}
+
+/* ---- Blitz ---- */
+let bz={};
+function blitzStart(){clearInterval(bz.i);rnd=Math.random;bz={s:0,t:60};bz.i=setInterval(()=>{bz.t--;if($('#bt'))$('#bt').textContent=bz.t;if(bz.t<=0)blitzEnd()},1000);blitzQ()}
+function blitzQ(){bz.q=G_cp();$('#blitzBox').innerHTML=`<div class="card"><div class="row"><b>Ұпай: ${bz.s}</b><b>Уақыт: <span id="bt">${bz.t}</span></b></div><h3>${bz.q.q}</h3>${bz.q.o.map((o,j)=>`<button class="opt" onclick="blitzA(${j})">${o}</button>`).join('')}</div>`}
+function blitzA(j){if(bz.t<=0)return;if(j===bz.q.c){bz.s++;beep(1)}else beep(0);blitzQ()}
+function blitzEnd(){clearInterval(bz.i);const b=Math.max(sc.best||0,bz.s);save('best',b);$('#blitzBox').innerHTML=`<div class="card"><h3>Уақыт бітті</h3><p>Ұпайың: <b>${bz.s}</b>. Үздік нәтиже: <b>${b}</b>.</p><button class="pri" onclick="blitzStart()">Қайта бастау</button></div>`}
+
+/* ---- Levels ---- */
+const LVN=['Аралас','1. Білу','2. Түсіну','3. Қолдану','4. Талдау','5. Жинақтау','6. Зерттеу'];
+const TN={...NM,comp:'Күрделі',un:'Бірліктер',other:'Жалпы'};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const txt=q=>q.q.replace(/<[^>]*>/g,' ')+' Нұсқалар: '+q.o.join('; ');
+function lvUI(){$('#lvBtns').innerHTML=LVN.map((n,i)=>`<button class='${cfg.lvl===i?'pri':''}' onclick='cfg.lvl=${i};NEW.quiz()'>${n}</button>`).join('')}
+function topicOf(q){const t=((q.q||'')+' '+(q.e||'')).replace(/<[^>]*>/g,' ');if(/қиып алынды|Үйдің/.test(t))return 'comp';if(/^\d+ (м²|га|дм²)/.test(t))return 'un';let b='other',bi=1e9;[['tri',/үшбұрыш/i],['rect',/тіктөртбұрыш/i],['par',/параллелограм/i],['trap',/трапеция/i],['rho',/ромб/i]].forEach(([k,r])=>{const m=t.search(r);if(m>=0&&m<bi){bi=m;b=k}});return b}
+function recT(k,l,ok){hist(ok);const tp=sc.tp||{};tp[k]=tp[k]||[0,0];tp[k][1]++;if(ok)tp[k][0]++;save('tp',tp);if(l){const lv=sc.lv||{};lv[l]=lv[l]||[0,0];lv[l][1]++;if(ok)lv[l][0]++;save('lv',lv)}push()}
+function G_rec(){const k=KS[ri(0,4)],v=PL[k].s.map(s=>ri(s[1],s[2]));if(k==='par'&&!v[2])v[2]=ri(1,4);if(k==='trap'&&v[0]===v[1])v[1]=v[0]===10?9:v[0]+1;return mkQ(`Бұл қандай фигура?<svg viewBox='0 0 340 200' style='width:240px;max-width:100%;display:block;margin:6px 0'>${PL[k].d(v)}</svg>`,NM[k],sh(KS.filter(x=>x!==k)).slice(0,2).map(x=>NM[x]),`Бұл — ${NM[k].toLowerCase()}. Формуласы: ${F[k]}.`)}
+const WY=[['Неге үшбұрыштың ауданын екіге бөлеміз?','Екі тең үшбұрыш тіктөртбұрышты құрайды, сондықтан біреуі — жартысы',['Үшбұрышта үш қабырға бар','Формула солай жазылған']],['Параллелограмның ауданы неге a · h?','Қиылған үшбұрышты жылжытсақ, табаны a, биіктігі h тіктөртбұрыш шығады',['Қабырғаларын көбейтеміз','Диагональдарын көбейтеміз']],['Трапеция ауданында неге екіге бөлеміз?','Екі трапеция параллелограмм құрайды, трапеция — оның жартысы',['Трапецияның екі табаны бар','Биіктік екіге бөлінеді']],['Ромб ауданында d₁ · d₂ неге екіге бөлінеді?','Ромб — диагональдарынан құралған тіктөртбұрыштың жартысы',['Ромбтың екі диагоналі бар','Қабырғалары тең']],['Тіктөртбұрыштың ауданы неге a · b?','Қатар санын баған санына көбейтеміз',['Қабырғаларын қосамыз','Периметрді екіге бөлеміз']]];
+function G_why(){const w=WY[ri(0,4)];return mkQ(w[0],w[1],w[2],'Формула зертханасында осы қадамдарды өзің жасап көр.')}
+function G_house(){const w=2*ri(2,5),h=ri(3,6),r=ri(2,4),s=14,p=[[0,r],[w/2,0],[w,r],[w,r+h],[0,r+h]].map(q=>`${10+q[0]*s},${10+q[1]*s}`).join(' '),c=w*h+w*r/2;return mkQ(`Үйдің қабырғасы ${w} × ${h} тіктөртбұрыш, төбесі — табаны ${w}, биіктігі ${r} үшбұрыш. Бүкіл фигураның ауданы?<svg viewBox='0 0 ${w*s+20} ${(h+r)*s+20}' style='width:${w*s+20}px;max-width:100%;margin:8px 0;display:block'>${P(p,B)}</svg>`,fmt(c),[fmt(w*h+w*r),fmt(w*h)],`${w} · ${h} + ${w} · ${r} / 2 = ${w*h} + ${w*r/2} = ${c}.`)}
+function G_res(){const t=ri(0,3),p=ri(2,4),r=ri(2,4);let q,c,w,e;if(t===0){q=`Тіктөртбұрыштың ұзындығын ${p} есе, енін ${r} есе үлкейттік. Ауданы неше есе өседі?`;c=p*r;w=[p+r,p];e=`S = a · b: ${p} · ${r} = ${p*r} есе.`}else if(t===1){q=`Үшбұрыштың табанын ${p} есе, биіктігін ${r} есе үлкейттік. Ауданы неше есе өседі?`;c=p*r;w=[p+r,p];e=`S = a · h / 2: екі өлшем де көбейеді, «/ 2» өзгермейді: ${p} · ${r}.`}else if(t===2){q=`Ромбтың бір диагоналін ${p} есе үлкейттік, екіншісі өзгермеді. Ауданы неше есе өседі?`;c=p;w=[p*p,p+1];e=`S = d₁ · d₂ / 2: тек d₁ ${p} есе өсті.`}else{q=`Трапецияның екі табаны мен биіктігін ${p} есе үлкейттік. Ауданы неше есе өседі?`;c=p*p;w=[p,3*p];e=`S = (a + b) · h / 2: қосынды да, биіктік те ${p} есе өседі, сондықтан ${p} · ${p}.`}w=[...new Set(w.filter(x=>x!==c))];while(w.length<2)w.push(c+ri(1,3));return mkQ(q,c+' есе',w.slice(0,2).map(x=>x+' есе'),e)}
+const LG={1:[G_rec,G_fm],2:[G_why],3:[G_cp,G_cp,G_un],4:ER,5:[G_comp,G_house],6:[G_res,G_sc]};
+function genFocus(k){const it=[];for(let i=0;i<4;i++){const x=G_cp(k);x.l=3;it.push(x)}const e=ER[{tri:0,trap:1,par:2,rho:3,rect:4}[k]]();e.l=4;it.push(e);return it}
+
+/* ---- Composite figures ---- */
+let cf,cw=-1;const CS=18;
+function genComp(){const t=ri(0,2);let f;
+ if(t===0){const w=2*ri(2,5),h=ri(3,6),r=ri(2,4);f={o:[[0,r],[w/2,0],[w,r],[w,r+h],[0,r+h]],ways:[{n:'Төбесі мен қабырғасы',parts:[{t:`Төбесі (үшбұрыш): табаны ${w}, биіктігі ${r}`,a:w*r/2,p:[[0,r],[w/2,0],[w,r]]},{t:`Қабырғасы (тіктөртбұрыш): ${w} × ${h}`,a:w*h,p:[[0,r],[w,r],[w,r+h],[0,r+h]]}]}]}}
+ else if(t===1){const A=ri(6,10),Bb=ri(5,9),C=ri(2,A-3),D=ri(2,Bb-2);f={o:[[0,0],[A-C,0],[A-C,D],[A,D],[A,Bb],[0,Bb]],ways:[{n:'Көлденең кесу',parts:[{t:`Жоғарғы бөлік: ${A-C} × ${D}`,a:(A-C)*D,p:[[0,0],[A-C,0],[A-C,D],[0,D]]},{t:`Төменгі бөлік: ${A} × ${Bb-D}`,a:A*(Bb-D),p:[[0,D],[A,D],[A,Bb],[0,Bb]]}]},{n:'Тік кесу',parts:[{t:`Сол жақ бөлік: ${A-C} × ${Bb}`,a:(A-C)*Bb,p:[[0,0],[A-C,0],[A-C,Bb],[0,Bb]]},{t:`Оң жақ бөлік: ${C} × ${Bb-D}`,a:C*(Bb-D),p:[[A-C,D],[A,D],[A,Bb],[A-C,Bb]]}]}]}}
+ else{const A=ri(7,11),Bb=ri(6,9),C=ri(2,A-4),D=ri(2,Bb-3),x=ri(1,A-C-1),y=ri(1,Bb-D-1),H=[[x,y],[x+C,y],[x+C,y+D],[x,y+D]];f={o:[[0,0],[A,0],[A,Bb],[0,Bb]],h:H,ways:[{n:'Үлкен фигурадан тесікті алу',parts:[{t:`Үлкен тіктөртбұрыш: ${A} × ${Bb}`,a:A*Bb,p:[[0,0],[A,0],[A,Bb],[0,Bb]]},{t:`Тесік (алынады): ${C} × ${D}`,a:C*D,sub:1,p:H}]}]}}
+ f.tot=f.ways[0].parts.reduce((s,p)=>s+(p.sub?-p.a:p.a),0);const xs=f.o.map(q=>q[0]),ys=f.o.map(q=>q[1]);f.vb=[Math.max(...xs)*CS+20,Math.max(...ys)*CS+20];cf=f;cw=-1;drawComp()}
+function drawComp(){const f=cf,pt=p=>p.map(q=>`${10+q[0]*CS},${10+q[1]*CS}`).join(' ');
+ const g=cw<0?P(pt(f.o),B)+(f.h?P(pt(f.h),'var(--card)',1):''):f.ways[cw].parts.map((p,i)=>P(pt(p.p),[B,O][i],1)).join('');
+ $('#compSvg').innerHTML=`<svg viewBox='0 0 ${f.vb[0]} ${f.vb[1]}' style='width:${f.vb[0]}px;max-width:100%;margin:0 auto'>${g}</svg>`;
+ $('#compWays').innerHTML=f.ways.map((w,i)=>`<button class='${cw===i?'pri':''}' onclick='cw=${i};drawComp()'>${w.n}</button>`).join('');
+ $('#compIn').innerHTML=cw<0?'<p class="mu">Алдымен бөлу тәсілін таңда.</p>':f.ways[cw].parts.map((p,i)=>`<p>${i+1}) ${p.t}<br>Ауданы: <input type='text' inputmode='decimal' id='cp${i}'></p>`).join('')+`<p>Бүкіл фигураның ауданы: <input type='text' inputmode='decimal' id='cpt'></p><button class='pri' onclick='chkComp()'>Тексеру</button><p class='ex' id='cfb'></p>`}
+function chkComp(){const f=cf,pn=id=>num($(id).value);let ok=1;const m=[];
+ f.ways[cw].parts.forEach((p,i)=>{const g=Math.abs(pn('#cp'+i)-p.a)<.006;if(!g)ok=0;m.push(`${i+1}-бөлік: ${g?'дұрыс':'қайта есепте'}`)});
+ const gt=Math.abs(pn('#cpt')-f.tot)<.006;if(!gt)ok=0;m.push(`Жалпы аудан: ${gt?'дұрыс':(f.ways[0].parts.some(p=>p.sub)?'тесіктің ауданын алып таста':'бөліктердің аудандарын қос')}`);
+ $('#cfb').textContent=(ok?'Керемет! Жалпы аудан '+fmt(f.tot)+'. ':'')+m.join('; ');recT('comp',5,ok);beep(ok);if(ok&&!f.d){f.d=1;inc('comp')}}
+
+/* ---- AI math ---- */
+let chat=[],sm=null;
+const CH=['Неге үшбұрыштың ауданын екіге бөлеміз?','Шешу жолын қадамдап көрсет: трапецияның ауданы','Маған қосымша тапсырма бер','Қатемді қалай түсінемін?'];
+const SYS='Сен «AI математик» көмекшісің: 5–8 сынып оқушыларына аудан тақырыбын (тіктөртбұрыш, үшбұрыш, параллелограмм, трапеция, ромб, құрама фигуралар) қазақ тілінде түсіндіресің. Ережелер: дайын формуланы бірден қайталама; алдымен қысқа сұрақ қойып немесе тәжірибе ұсынып (мысалы, тіктөртбұрышты диагональмен бөлу, үшбұрышты қиып жылжыту) оқушы өзі қорытынды шығаруына көмектес. Қатені мейіріммен түсіндір. Шешу жолын нөмірленген қадамдармен бер. Қосымша тапсырма сұралса, жаңа сандармен бір тапсырма бер, жауабын бірден айтпа. Жауап 6 сөйлемнен аспасын, markdown белгілерінсіз, жай мәтінмен. Тақырыптан тыс сұраққа қысқа бас тарт.';
+function weakTxt(){const w=Object.entries(sc.tp||{}).filter(([k,v])=>v[1]>=2&&v[0]/v[1]<.6).map(([k])=>TN[k]||k);return w.length?'\nОқушының әлсіз тақырыптары: '+w.join(', ')+'.':''}
+function drawChat(){$('#aiChips').innerHTML=CH.map((c,i)=>`<button onclick='aiSend(CH[${i}])'>${c}</button>`).join('');const c=$('#aiChat');c.innerHTML='';if(!chat.length)c.innerHTML='<p class="mu">Сұрағыңды жаз немесе жоғарыдағы сұрақтың бірін таңда.</p>';chat.forEach(m=>{const d=document.createElement('div');d.className='card';d.style.margin='6px 0';d.style.whiteSpace='pre-wrap';d.textContent=(m.role==='user'?'Мен: ':'AI: ')+m.content;c.appendChild(d)})}
+function askAI(t){show('ai');aiSend(t)}
+async function aiSend(t){t=(t||$('#aiIn').value).trim();if(!t)return;$('#aiIn').value='';chat.push({role:'user',content:t});chat.push({role:'assistant',content:'Ойланып жатырмын...'});drawChat();
+ let r=localAI(t);
+ try{if(typeof claude!=='undefined'){sm=sm||await claude.use('sample');if(sm){const h=chat.slice(-9,-1).map(m=>(m.role==='user'?'Оқушы: ':'Көмекші: ')+m.content).join('\n');const x=await sm(SYS+weakTxt()+'\n\nСұхбат:\n'+h+'\nКөмекші:',{cache:false,modelTier:'quick'});r=x.text}}}catch(e){r=localAI(t)}
+ chat[chat.length-1].content=r;drawChat()}
+
+/* ---- Classes (cloud) ---- */
+let db=null,us=null,uid=null,isT=false,foc='',ptm;
+async function initCloud(){try{if(typeof claude==='undefined')return;db=await claude.use('db');us=await claude.use('user');if(us){uid=await us.id();isT=!!(await us.canEdit());if(db&&uid)await restoreMe()}}catch(e){}cloudUI()}
+function cloudUI(){if(sc.cls)watchCls();if($('#me').classList.contains('on'))renderMe();if($('#teach').classList.contains('on'))teachUI()}
+function push(now){if(!db||!uid||!sc.cls)return;clearTimeout(ptm);ptm=setTimeout(()=>{try{db.doc('results/'+uid).set({cls:sc.cls,name:sc.nm||'',tp:sc.tp||{},lv:sc.lv||{},comp:sc.comp||0,quiz:sc.quiz||0,err:sc.err||0,life:sc.life||0,play:sc.play||0,at:Date.now()}).catch(()=>{})}catch(e){}},now?0:1500)}
+function watchCls(){if(!db||!sc.cls)return;try{db.doc('classes/'+sc.cls).onSnapshot(s=>{foc=s.exists?(s.data().focus||''):'';const b=$('#focBtn');b.style.display=foc?'':'none';b.textContent='Мұғалім тапсырмасы: '+(NM[foc]||'')},()=>{})}catch(e){}}
+async function joinCls(){const c=$('#jc').value.trim().toUpperCase(),n=$('#jn').value.trim(),m=$('#jm');if(!c||!n){m.textContent='Сынып кодын және атыңды енгіз.';return}
+ try{const d=await db.doc('classes/'+c).get();if(!d.exists){m.textContent='Мұндай сынып табылмады.';return}save('cls',c);save('nm',n);watchCls();push(1);m.textContent='Сыныпқа қосылдың: '+d.data().name}catch(e){m.textContent='Қосыла алмадым. Сілтеме сыныпқа ашық екенін тексер.'}}
+function joinCard(){const lv=sc.lv||{};let h='<div class="card"><h3>Деңгейлер бойынша нәтиже</h3>'+LVN.slice(1).map((n,i)=>{const a=lv[i+1]||[0,0],p=a[1]?Math.round(a[0]/a[1]*100):0;return `<p>${n}: ${a[0]} / ${a[1]}<div class='bar'><i style='width:${p}%'></i></div></p>`}).join('')+'</div>';
+ h+='<div class="card"><h3>Сыныпқа қосылу</h3>'+(db&&uid?(sc.cls?`<p>Сынып коды: <b>${esc(sc.cls)}</b>. Нәтижең мұғалімге жіберіледі.</p>`:'')+`<div class='row'><input type='text' id='jc' placeholder='Сынып коды' value='${esc(sc.cls||'')}'><input type='text' id='jn' placeholder='Атың' value='${esc(sc.nm||'')}'><button class='pri' onclick='joinCls()'>Қосылу</button></div><p class='ex' id='jm'></p>`:'<p class="mu">Сыныпқа қосылу үшін жүйе арқылы кіру керек. Қазір нәтиже тек осы құрылғыда сақталады.</p>')+'</div>';return h}
+async function teachCloud(){const b=$('#cloudBox');if(!db||!uid){b.innerHTML='<div class="card"><h3>Сыныптар</h3><p class="mu">Сыныпты тіркеу және нәтижелерді көру үшін сайтқа жүйе арқылы кіру керек.</p></div>';return}
+ if(!isT){b.innerHTML='<div class="card"><p class="mu">Сыныптарды басқару тек мұғалімге (сайт иесіне) арналған.</p></div>';return}
+ b.innerHTML=`<div class='card'><h3>Сыныпты тіркеу</h3><div class='row'><input type='text' id='cn' placeholder='7А сыныбы'><button class='pri' onclick='mkCls()'>Сынып құру</button></div></div><div id='clsList'></div><div id='clsRes'></div>`;
+ try{db.collection('classes').onSnapshot(s=>{$('#clsList').innerHTML=s.docs.map(d=>{const x=d.data();return `<div class='card'><b>${esc(x.name)}</b> — код: <b>${d.id}</b><div class='row'><button onclick="viewCls('${d.id}')">Нәтижені көру</button></div><p class='mu'>Жеке тапсырма беру: тақырыпты таңда${x.focus?'. Қазір: '+NM[x.focus]:''}</p><div class='row'>${KS.map(k=>`<button class='${x.focus===k?'pri':''}' onclick="setFoc('${d.id}','${x.focus===k?'':k}')">${NM[k]}</button>`).join('')}</div></div>`}).join('')},()=>{})}catch(e){}}
+function mkCls(){const n=$('#cn').value.trim();if(!n)return;db.doc('classes/'+Math.random().toString(36).slice(2,6).toUpperCase()).set({name:n,focus:'',at:Date.now()}).catch(()=>{})}
+function setFoc(id,k){db.doc('classes/'+id).update({focus:k}).catch(()=>{})}
+async function viewCls(c){const s=await db.collection('results').where('cls','==',c).get(),rs=s.docs.map(d=>d.data()),T=[...KS,'comp'],pct=(r,k)=>{const a=(r.tp||{})[k];return a&&a[1]?Math.round(a[0]/a[1]*100):null};
+ let h=`<div class='card'><h3>Нәтиже: ${rs.length} оқушы</h3><div style='overflow-x:auto'><table style='border-collapse:collapse;width:100%'><tr><th align='left'>Оқушы</th>${T.map(k=>`<th>${TN[k]}</th>`).join('')}</tr>`;
+ rs.forEach(r=>{h+=`<tr><td>${esc(r.name)}</td>`+T.map(k=>{const p=pct(r,k);return `<td align='center' style='color:${p==null?'var(--mu)':p>=70?'var(--ok)':'var(--bad)'}'>${p==null?'—':p+'%'}</td>`}).join('')+'</tr>'});
+ h+='</table></div><h3 style="margin-top:12px">Тақырыпты меңгеру</h3>'+T.map(k=>{const v=rs.map(r=>pct(r,k)).filter(x=>x!=null),m=v.filter(x=>x>=70).length,av=v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):0;return `<p>${TN[k]}: меңгергені ${m} / ${rs.length}, орташа ${av}%<div class='bar'><i style='width:${av}%'></i></div></p>`}).join('')+'<p class="mu">Меңгерген деп 70% және одан жоғары дұрыс жауап есептеледі. Қызыл түс — қате көп тақырып.</p></div>';$('#clsRes').innerHTML=h}
+
+/* ---- Design, sound, badges, role, offline AI, worksheet ---- */
+function num(s){const m=String(s||'').replace(/\s/g,'').match(/-?\d+(?:[.,]\d+)?/);return m?parseFloat(m[0].replace(',','.')):NaN}
+const AC2={home:'#3b82f6',lab:'#3b82f6',play:'#10b981',quiz:'#8b5cf6',err:'#ef4444',life:'#0ea5a4',comp:'#f97316',ai:'#ec4899',blitz:'#d97706',teach:'#6366f1',me:'#14b8a6'};
+function accent(t){document.documentElement.style.setProperty('--ac',AC2[t]||'#3b82f6')}
+function goStep(i){stp=i;renderLab()}
+let AC=null;
+function beep(k){if(sc.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const f=k===2?[523,659,784,1047]:k?[660,880]:[220,170];f.forEach((x,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.12;o.type='sine';o.frequency.value=x;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.22)})}catch(e){}}
+function muUI(){$('#mu').textContent=sc.mute?'Дыбыс: өшірулі':'Дыбыс: қосулы'}
+function toggleMute(){save('mute',!sc.mute);muUI()}
+function showRole(){$('#roleBox').style.display='flex'}
+function setRole(r){save('role',r===2?'teacher':'student');$('#roleBox').style.display='none';applyRole();show('home')}
+function applyRole(){const b=document.querySelector("nav button[data-t='teach']");if(b)b.style.display=sc.role==='teacher'?'':'none';$('#roleBtn').textContent='Рөл: '+(sc.role==='teacher'?'Мұғалім':'Оқушы');muUI()}
+const BD=[['fm','Формула шебері','5 фигураның формуласын зертханада шығар',()=>(sc.seen||[]).length>=5],['q10','Алғыр тапқыр','10 тест сұрағына дұрыс жауап бер',()=>(sc.quiz||0)>=10],['st','Қатесіз 10 есеп','Қатарынан 10 дұрыс жауап бер',()=>(sc.maxStreak||0)>=10],['er','Қатені тапқыш','5 қатені тап',()=>(sc.err||0)>=5],['cp','Құрылысшы','3 күрделі фигураны шеш',()=>(sc.comp||0)>=3],['lf','Өмір геометры','5 өмірлік есепті шеш',()=>(sc.life||0)>=5],['bz','Сайыс чемпионы','Сайыста 10 ұпай жина',()=>(sc.best||0)>=10]];
+function toast(m){const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(t.t);t.t=setTimeout(()=>t.style.opacity=0,3500)}
+function checkBadges(){const got=sc.bd||[],n=BD.filter(b=>b[3]()&&!got.includes(b[0]));if(n.length){save('bd',[...got,...n.map(b=>b[0])]);toast('Жаңа жетістік: '+n.map(b=>b[1]).join(', '));beep(2)}}
+function hist(ok){const d=new Date().toISOString().slice(5,10),h=sc.hist||{};h[d]=h[d]||[0,0];h[d][1]++;if(ok)h[d][0]++;const o={};Object.keys(h).sort().slice(-30).forEach(k=>o[k]=h[k]);save('hist',o);save('streak',ok?(sc.streak||0)+1:0);if((sc.streak||0)>(sc.maxStreak||0))save('maxStreak',sc.streak);setTimeout(checkBadges,0)}
+function badgeCard(){const got=sc.bd||[];return `<div class='card'><h3>Жетістіктер</h3><div class='grid'>${BD.map(b=>{const g=got.includes(b[0]);return `<div style='padding:8px;border:1.5px ${g?'solid var(--ok)':'dashed var(--bd)'};border-radius:10px;opacity:${g?1:.55}'><b>${b[1]}</b><br><span class='mu'>${b[2]}</span></div>`}).join('')}</div></div>`}
+function chartCard(){const d=sc.hist||{};let bars='';for(let i=13;i>=0;i--){const k=new Date(Date.now()-i*864e5).toISOString().slice(5,10),a=d[k]||[0,0],h=a[1]?Math.round(a[0]/a[1]*100):0,x=10+(13-i)*22;bars+=`<rect x='${x}' y='${110-h}' width='16' height='${h||2}' rx='3' fill='${a[1]?'var(--ac)':'var(--bd)'}'/>`+((13-i)%2?'':`<text x='${x+8}' y='128' font-size='9' text-anchor='middle' fill='currentColor'>${k.slice(3)}</text>`)}return `<div class='card'><h3>Прогресс диаграммасы</h3><svg viewBox='0 0 330 135' style='width:100%;max-width:440px'>${bars}</svg><p class='mu'>Соңғы 14 күн: бағандар — күн сайынғы дұрыс жауап пайызы.</p></div>`}
+const FAQ=[[/екіге|жартыс/i,'Тіктөртбұрышты диагональ арқылы бөліп көр. Неше үшбұрыш шығады? Олар бір-біріне тең бе? Формула зертханасындағы «Үшбұрыш» қадамдарын ашып, өзің қорытынды жаса: бір үшбұрыштың ауданы тіктөртбұрыштың қандай бөлігі?'],[/параллелограмм/i,'Параллелограмның сол жағынан үшбұрышты қиып, оң жағына жылжытып көр (зертханада «Өзің жасап көр»). Қандай фигура шықты? Оның табаны мен биіктігі қандай?'],[/трапеция/i,'Дәл осындай екінші трапецияны 180° бұрып, біріншісіне қос. Қандай фигура шықты? Оның табаны неге тең? Енді трапецияның ауданы осы фигураның қандай бөлігі?'],[/ромб|диагонал/i,'Ромбтың диагональдарын жүргіз де, төрт үшбұрышты ойша сыртқа қарай аудар. Диагональдарынан құралған тіктөртбұрыштың қандай бөлігін ромб алып жатыр?'],[/үшбұрыш/i,'Үшбұрыштың ауданы S = a · h / 2. Биіктік — төбеден табанға түсірілген перпендикуляр, көлбеу қабырға емес. Өлшемдерің қандай?'],[/тіктөртбұрыш|торкөз/i,'Тіктөртбұрышты торкөзге бөл: қатар саны мен баған санын көбейтсең, аудан шығады: S = a · b.'],[/биіктік/i,'Биіктік әрқашан табанға перпендикуляр жүргізіледі. Фигураның төбесінен табанға тік сызық түсіріп көр.'],[/см²|м²|дм²|бірлік|\bга\b/i,'1 м² = 100 дм² = 10 000 см², 1 га = 10 000 м². Үлкен бірліктен кішіге өткенде көбейтеміз.'],[/қате|түсін/i,'Жиі қателер: көлбеу қабырғаны биіктік ретінде алу, «/ 2» ұмыту, ауданды периметрмен шатастыру. Шешіміңді жазсаң, қайсысы болғанын бірге табамыз.'],[/тапсырма|жаттығу|есеп бер/i,()=>{const k=KS[ri(0,4)],v=RV[k]();return `Тапсырма: ${D[k](v)} Ауданын тап. Алдымен өзің шығар, тексеру үшін жауабы: ${fmt(AR[k](v))}.`}]];
+function localAI(t){for(const [r,a] of FAQ)if(r.test(t))return '(Қарапайым көмекші) '+(typeof a==='function'?a():a);return '(Қарапайым көмекші) Сұрағыңды нақтылап жаз: қай фигура немесе қай есеп туралы? Формула зертханасынан қадамдарды қарап шығуға болады.'}
+function printWS(){seedFor('ws');const q=genQuiz(),e=genErr(),l=genLife2(),Lt='АБВГ',pts=q.length+e.length+l.length;
+ const fm=KS.map(k=>`<td><div style='width:84px;margin:auto'>${SH[k].st()[0][0]}</div><b>${NM[k]}</b><br>${F[k]}</td>`).join('');
+ let h=`<div class='ws-head'><div><h1 style='margin:0'>AreaLab</h1><div>Аудан зертханасы · жұмыс парағы</div></div><div style='text-align:right'>Күні: ____________<br>${cfg.seed?'Нұсқа коды: '+esc(cfg.seed):''}</div></div><table class='ws-tbl' style='margin:8px 0'><tr><td style='text-align:left'>Аты-жөні: ______________________</td><td style='text-align:left'>Сынып: ________</td><td style='width:110px'>Балл: ___ / ${pts}</td></tr></table><div class='ws-box'><b>Нұсқаулық.</b> Әр тапсырманы мұқият оқы. Тестте бір дұрыс жауапты белгіле, есептерде шешу жолын жаз. Төмендегі формулалар саған көмектеседі.</div><table class='ws-tbl'><tr>${fm}</tr></table><h2>1. Тест</h2>`,k1=[],k2=[];
+ q.forEach((x,i)=>{h+=`<p><b>${i+1}.</b> ${x.q}</p>`+x.o.map((o,j)=>`<div class='opt-p'>${Lt[j]}) ${o}</div>`).join('');k1.push(`${i+1}-${Lt[x.c]}`)});
+ h+='<h2>2. Қатені тап</h2>';e.forEach((x,i)=>{h+=`<p><b>${i+1}.</b> ${x.q}</p>`+x.o.map((o,j)=>`<div class='opt-p'>${Lt[j]}) ${o}</div>`).join('');k2.push(`${i+1}-${Lt[x.c]}`)});
+ h+='<h2>3. Есептер</h2>';l.forEach((x,i)=>h+=`<p><b>${i+1}.</b> ${x.t}</p><div class='wl'></div><div class='wl'></div><p>Жауабы: ____________</p>`);
+ h+=`<div class='ws-box'><b>Шешу жолы қалай бағаланады:</b> формуланы жазу — 1 ұпай; өлшемдерді дұрыс қою — 1; есептеу — 1; жауап пен өлшем бірлігі — 1.</div>`;h+=`<div class='ws-box'><b>Өзін-өзі бағалау:</b> Формулаларды білемін ☐ &nbsp; Қатені таба аламын ☐ &nbsp; Есепті шығара аламын ☐</div><p>Оқушының қолы: ____________ &nbsp;&nbsp; Мұғалімнің қолы: ____________</p>`;
+ h+=`<div style='page-break-before:always'><h2>Жауаптар</h2><p>Тест: ${k1.join(', ')}</p><p>Қатені тап: ${k2.join(', ')}</p><p>Есептер: ${l.map((x,i)=>`${i+1}) ${fmt(x.a)}`).join('; ')}</p><h2>Бағалау шкаласы</h2><table class='ws-tbl'><tr><td>85–100%</td><td>65–84%</td><td>40–64%</td><td>0–39%</td></tr><tr><td><b>5</b></td><td><b>4</b></td><td><b>3</b></td><td><b>2</b></td></tr></table><p>Барлық балл: ${pts}. Әр дұрыс жауап — 1 балл.</p><h2>Шешу жолын бағалау критерийлері</h2><table class='ws-tbl'><tr><td>Критерий</td><td>Ұпай</td><td>Қашан беріледі</td></tr><tr><td>Формуланы жазу</td><td>1</td><td>Фигураға сәйкес формула дұрыс жазылған</td></tr><tr><td>Өлшемдерді қою</td><td>1</td><td>Берілген сандар формулаға дұрыс қойылған</td></tr><tr><td>Есептеу</td><td>1</td><td>Амалдар дұрыс орындалған</td></tr><tr><td>Жауап пен бірлік</td><td>1</td><td>Жауап дұрыс және см², м² бірлігі жазылған</td></tr><tr><td>Күрделі фигура</td><td>+1</td><td>Бөліктерге бөлу тәсілі дұрыс таңдалған</td></tr></table><p>Есептер бөлімінде әр есеп үшін шешу жолы бойынша қосымша 4 ұпайға дейін беруге болады.</p></div>`;
+ $('#pr').innerHTML=h;try{print()}catch(x){alert('Басып шығару осы терезеде ашылмады. Сайтты жеке бетте ашып қайталап көр.')}}
+
+/* ---- Drag lab (all shapes), cloud progress, role check ---- */
+const cen=s=>{const a=s.split(' ').map(x=>x.split(',').map(Number));return[a.reduce((t,q)=>t+q[0],0)/a.length,a.reduce((t,q)=>t+q[1],0)/a.length]};
+function labAct(){$('#prev').disabled=$('#next').disabled=true;$('#stepN').textContent='';$('#labF').textContent='';
+ const C=['rgba(245,158,11,.5)','rgba(16,185,129,.45)','rgba(236,72,153,.4)',B],RR='20,15 220,15 220,135 20,135';
+ const D={
+ tri:{w:260,h:150,base:P('20,120 180,120 180,20',B),pcs:[{p:'20,120 180,20 20,20',f:C[0],t:'20,120 180,120 180,20',r:180}],hint:'Қызғылт үшбұрышты ұстап, бір рет бас (ол бұрылады). Содан кейін көк үшбұрышқа апарып қой.',done:'Екі үшбұрыш толық беттесті: олар тең. Демек, үшбұрыштың ауданы тіктөртбұрыш ауданының жартысы.'},
+ par:{w:260,h:140,base:P(PAR,B)+P('180,120 220,120 220,20','none',1),pcs:[{p:'20,120 60,120 60,20',f:C[0],t:'180,120 220,120 220,20',r:0}],hint:'Қызғылт үшбұрышты ұстап, үзік сызықпен белгіленген жерге апар.',done:'Тіктөртбұрыш шықты! Ауданы өзгермеді: S = a · h.'},
+ trap:{w:340,h:150,base:P(TR,B)+P('300,20 140,20 180,120 260,120','none',1),pcs:[{p:TR,f:C[0],t:'300,20 140,20 180,120 260,120',r:180}],hint:'Қызғылт трапецияны ұста, бір рет бас (180° бұрылады) да, үзік сызықпен белгіленген жерге апар.',done:'Параллелограмм шықты: табаны a + b, биіктігі h. Трапеция — оның жартысы.'},
+ rho:{w:240,h:150,base:P(RR,'none',1)+P(RH,'none'),pcs:[{p:'120,15 220,75 120,75',f:C[0],t:'120,15 220,15 220,75',r:180},{p:'120,15 20,75 120,75',f:C[1],t:'120,15 20,15 20,75',r:180},{p:'120,135 220,75 120,75',f:C[2],t:'120,135 220,135 220,75',r:180},{p:'120,135 20,75 120,75',f:C[3],t:'120,135 20,135 20,75',r:180}],hint:'Ромбтың төрт үшбұрышын бір-бірден ұста, бір рет бас (бұрылады) да, тіктөртбұрыштың бұрыштарына апар.',done:'Төрт үшбұрыш тіктөртбұрыштың бұрыштарын толтырды: ромб — d₁ · d₂ тіктөртбұрышының жартысы.'}};
+ const g=D[cur];$('#labSvg').innerHTML=S(g.w,g.h,g.base+g.pcs.map((q,i)=>`<polygon id='pc${i}' points='${q.p}' fill='${q.f}' stroke='var(--ac)' stroke-width='2' style='cursor:grab;touch-action:none'/>`).join(''));
+ $('#labTx').textContent=g.hint;const sv=$('#labSvg svg');let left=g.pcs.length;
+ const pt=e=>{const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(sv.getScreenCTM().inverse())};
+ g.pcs.forEach((q,i)=>{const el=$('#pc'+i),[cx,cy]=cen(q.p),[tx,ty]=cen(q.t);let x=0,y=0,rot=0,sx=0,sy=0,on=0,mv=0,done=0;
+  const ap=()=>el.setAttribute('transform',`translate(${x} ${y}) rotate(${rot} ${cx} ${cy})`);
+  el.onpointerdown=e=>{if(done)return;on=1;mv=0;el.setPointerCapture(e.pointerId);const p=pt(e);sx=p.x-x;sy=p.y-y};
+  el.onpointermove=e=>{if(!on||done)return;const p=pt(e),nx=p.x-sx,ny=p.y-sy;if(Math.abs(nx-x)+Math.abs(ny-y)>.5)mv=1;x=nx;y=ny;ap()};
+  el.onpointerup=()=>{if(!on||done)return;on=0;
+   if(!mv){if(q.r){rot=rot?0:180;ap()}return}
+   if(Math.hypot(cx+x-tx,cy+y-ty)<18){if(rot===q.r){x=tx-cx;y=ty-cy;ap();done=1;el.style.cursor='default';beep(1);if(--left===0){$('#labTx').textContent=g.done;$('#labF').innerHTML=`<span class='an'>${F[cur]}</span>`;seen.add(cur);save('seen',[...seen])}}else $('#labTx').textContent='Фигура дұрыс орында, бірақ бұрылмаған: оны бір рет басып бұр.'}};
+ })}
+function push(now){if(!db||!uid||!me)return;const login=me,cid=cloudId(login);clearTimeout(ptm);ptm=setTimeout(()=>{if(login!==me)return;try{let n=0;Object.values(sc.tp||{}).forEach(a=>n+=a[1]);const rec={xp:sc.xp||0,spent:sc.spent||0,city:sc.city||[],tk:sc.tk||{},vw:sc.vw||[],vp:sc.vp||[],days:sc.days||0,last:sc.last||'',today:sc.today||0,bonus:sc.bonus||0,n,at:Date.now(),tp:sc.tp||{},lv:sc.lv||{},hist:sc.hist||{},bd:sc.bd||[],seen:sc.seen||[],comp:sc.comp||0,quiz:sc.quiz||0,err:sc.err||0,life:sc.life||0,play:sc.play||0,best:sc.best||0,maxStreak:sc.maxStreak||0,cls:sc.cls||'',nm:sc.nm||''};db.doc('data/users/'+uid+'/acc_'+cid).set(rec).catch(()=>{});if(sc.cls)db.doc('results/'+uid).set({cls:sc.cls,name:sc.nm||'',tp:rec.tp,lv:rec.lv,comp:rec.comp,quiz:rec.quiz,err:rec.err,life:rec.life,play:rec.play,at:rec.at}).catch(()=>{})}catch(e){}},now?0:1500)}
+async function restoreMe(){const login=me;if(!login)return;try{const s=await db.doc('data/users/'+uid+'/acc_'+cloudId(login)).get();if(!s.exists||login!==me)return;const c=s.data();let n=0;Object.values(sc.tp||{}).forEach(a=>n+=a[1]);if((c.n||0)>n){['xp','spent','city','tk','vw','vp','days','last','today','bonus','tp','lv','hist','bd','seen','comp','quiz','err','life','play','best','maxStreak','cls','nm'].forEach(k=>{if(c[k]!==undefined&&c[k]!=='')sc[k]=c[k]});seen=new Set(sc.seen||[]);ST.set(dataKey(),JSON.stringify(sc))}}catch(e){}}
+function setRole(r){if(r===2&&db&&uid&&!isT){toast('Мұғалім бөлімі тек сайт иесіне ашық');r=1}save('role',r===2?'teacher':'student');$('#roleBox').style.display='none';applyRole();show('home')}
+
+/* ---- Topics, composite variety, no classes ---- */
+cfg.tp='';
+function tpBar(sec,anchor){let e=$('#tb_'+sec);if(!e){e=document.createElement('div');e.id='tb_'+sec;e.className='row';anchor.parentNode.insertBefore(e,anchor)}
+ e.innerHTML=['',...KS].map(k=>`<button data-k='${k}' class='${(cfg.tp||'')===k?'on':''}'>${k?NM[k]:'Аралас'}</button>`).join('');
+ e.onclick=ev=>{const b=ev.target.closest('button');if(b){cfg.tp=b.dataset.k;NEW[sec]()}}}
+function topicOf(q){if(q.tk)return q.tk;const t=((q.q||'')+' '+(q.e||'')).replace(/<[^>]*>/g,' ');if(/қиып алынды|Үйдің/.test(t))return 'comp';if(/^\d+ (м²|га|дм²)/.test(t))return 'un';let b='other',bi=1e9;[['tri',/үшбұрыш/i],['rect',/тіктөртбұрыш/i],['par',/параллелограм/i],['trap',/трапеция/i],['rho',/ромб/i]].forEach(([k,r])=>{const m=t.search(r);if(m>=0&&m<bi){bi=m;b=k}});return b}
+const CL=[B,O,'rgba(16,185,129,.4)'];
+const CT=[
+['tri',()=>{const w=2*ri(2,5),h=ri(3,6),r=ri(2,4);return{o:[[0,r],[w/2,0],[w,r],[w,r+h],[0,r+h]],ways:[{n:'Төбесі мен қабырғасы',parts:[{t:`Төбесі (үшбұрыш): табаны ${w}, биіктігі ${r}`,a:w*r/2,p:[[0,r],[w/2,0],[w,r]]},{t:`Қабырғасы (тіктөртбұрыш): ${w} × ${h}`,a:w*h,p:[[0,r],[w,r],[w,r+h],[0,r+h]]}]}]}}],
+['tri',()=>{const A=ri(6,10),Bb=ri(5,8),C=ri(2,4),D=ri(2,4);return{o:[[0,0],[A,0],[A,Bb-D],[A-C,Bb],[0,Bb]],ways:[{n:'Тіктөртбұрыштан үшбұрышты алу',parts:[{t:`Тіктөртбұрыш: ${A} × ${Bb}`,a:A*Bb,p:[[0,0],[A,0],[A,Bb],[0,Bb]]},{t:`Қиылған үшбұрыш (алынады): тік қабырғалары ${C} және ${D}`,a:C*D/2,sub:1,p:[[A,Bb-D],[A,Bb],[A-C,Bb]]}]}]}}],
+['rect',()=>{const A=ri(6,10),Bb=ri(5,9),C=ri(2,A-3),D=ri(2,Bb-2);return{o:[[0,0],[A-C,0],[A-C,D],[A,D],[A,Bb],[0,Bb]],ways:[{n:'Көлденең кесу',parts:[{t:`Жоғарғы бөлік: ${A-C} × ${D}`,a:(A-C)*D,p:[[0,0],[A-C,0],[A-C,D],[0,D]]},{t:`Төменгі бөлік: ${A} × ${Bb-D}`,a:A*(Bb-D),p:[[0,D],[A,D],[A,Bb],[0,Bb]]}]},{n:'Тік кесу',parts:[{t:`Сол жақ бөлік: ${A-C} × ${Bb}`,a:(A-C)*Bb,p:[[0,0],[A-C,0],[A-C,Bb],[0,Bb]]},{t:`Оң жақ бөлік: ${C} × ${Bb-D}`,a:C*(Bb-D),p:[[A-C,D],[A,D],[A,Bb],[A-C,Bb]]}]}]}}],
+['rect',()=>{const A=ri(7,11),Bb=ri(6,9),C=ri(2,A-4),D=ri(2,Bb-3),x=ri(1,A-C-1),y=ri(1,Bb-D-1),H=[[x,y],[x+C,y],[x+C,y+D],[x,y+D]],O2=[[0,0],[A,0],[A,Bb],[0,Bb]];return{o:O2,h:H,ways:[{n:'Үлкен фигурадан тесікті алу',parts:[{t:`Үлкен тіктөртбұрыш: ${A} × ${Bb}`,a:A*Bb,p:O2},{t:`Тесік (алынады): ${C} × ${D}`,a:C*D,sub:1,p:H}]}]}}],
+['trap',()=>{const w=2*ri(3,5),a=w-2*ri(1,2),h=ri(3,5),r=ri(2,3),d=(w-a)/2;return{o:[[0,r],[d,0],[d+a,0],[w,r],[w,r+h],[0,r+h]],ways:[{n:'Төбесі мен қабырғасы',parts:[{t:`Төбесі (трапеция): табандары ${w} және ${a}, биіктігі ${r}`,a:(w+a)*r/2,p:[[0,r],[d,0],[d+a,0],[w,r]]},{t:`Қабырғасы (тіктөртбұрыш): ${w} × ${h}`,a:w*h,p:[[0,r],[w,r],[w,r+h],[0,r+h]]}]}]}}],
+['trap',()=>{const h=ri(3,5),a=ri(2,4),d=ri(1,3),b=a+2*d;return{o:[[0,h],[d,0],[d+a,0],[b,h]],ways:[{n:'Үш бөлікке бөлу',parts:[{t:`Сол жақ үшбұрыш: табаны ${d}, биіктігі ${h}`,a:d*h/2,p:[[0,h],[d,0],[d,h]]},{t:`Ортанғы тіктөртбұрыш: ${a} × ${h}`,a:a*h,p:[[d,0],[d+a,0],[d+a,h],[d,h]]},{t:`Оң жақ үшбұрыш: табаны ${d}, биіктігі ${h}`,a:d*h/2,p:[[d+a,0],[b,h],[d+a,h]]}]}]}}],
+['par',()=>{const A=ri(6,9),H=ri(4,6),s=ri(1,3),C=ri(1,2),D=ri(1,2),O2=[[0,H],[A,H],[A+s,0],[s,0]],Hl=[[3,1],[3+C,1],[3+C,1+D],[3,1+D]];return{o:O2,h:Hl,ways:[{n:'Бүтінден тесікті алу',parts:[{t:`Параллелограмм: табаны ${A}, биіктігі ${H}`,a:A*H,p:O2},{t:`Тесік (алынады): ${C} × ${D}`,a:C*D,sub:1,p:Hl}]}]}}],
+['rho',()=>{const d1=2*ri(3,5),d2=2*ri(2,4),o=[[0,d2/2],[d1/2,0],[d1,d2/2],[d1/2,d2]];return{o,ways:[{n:'Көлденең диагональ бойынша',parts:[{t:`Жоғарғы үшбұрыш: табаны ${d1}, биіктігі ${d2/2}`,a:d1*d2/4,p:[o[0],o[1],o[2]]},{t:`Төменгі үшбұрыш: табаны ${d1}, биіктігі ${d2/2}`,a:d1*d2/4,p:[o[0],o[2],o[3]]}]},{n:'Тік диагональ бойынша',parts:[{t:`Сол жақ үшбұрыш: табаны ${d2}, биіктігі ${d1/2}`,a:d1*d2/4,p:[o[0],o[1],o[3]]},{t:`Оң жақ үшбұрыш: табаны ${d2}, биіктігі ${d1/2}`,a:d1*d2/4,p:[o[1],o[2],o[3]]}]}]}}]];
+function mkComp(tk){const L=CT.filter(t=>!tk||t[0]===tk),f=L[ri(0,L.length-1)][1]();f.tot=f.ways[0].parts.reduce((s,p)=>s+(p.sub?-p.a:p.a),0);const xs=f.o.map(q=>q[0]),ys=f.o.map(q=>q[1]);f.vb=[Math.max(...xs)*CS+20,Math.max(...ys)*CS+20];return f}
+function genComp(){cf=mkComp(cfg.tp);cw=-1;drawComp()}
+function drawComp(){const f=cf,pt=p=>p.map(q=>`${10+q[0]*CS},${10+q[1]*CS}`).join(' ');
+ const g=cw<0?P(pt(f.o),B)+(f.h?P(pt(f.h),'var(--card)',1):''):f.ways[cw].parts.map((p,i)=>P(pt(p.p),CL[i],1)).join('');
+ $('#compSvg').innerHTML=`<svg viewBox='0 0 ${f.vb[0]} ${f.vb[1]}' style='width:${f.vb[0]}px;max-width:100%;margin:0 auto'>${g}</svg>`;
+ $('#compWays').innerHTML=f.ways.map((w,i)=>`<button class='${cw===i?'pri':''}' onclick='cw=${i};drawComp()'>${w.n}</button>`).join('');
+ $('#compIn').innerHTML=cw<0?'<p class="mu">Алдымен бөлу тәсілін таңда.</p>':f.ways[cw].parts.map((p,i)=>`<p>${i+1}) ${p.t}<br>Ауданы: <input type='text' inputmode='decimal' id='cp${i}'></p>`).join('')+`<p>Бүкіл фигураның ауданы: <input type='text' inputmode='decimal' id='cpt'></p><button class='pri' onclick='chkComp()'>Тексеру</button><p class='ex' id='cfb'></p>`}
+function G_cq(tk){const f=mkComp(tk),Q=f.ways[0].parts,sub=Q.some(p=>p.sub),c=f.tot,ab=Q.reduce((s,p)=>s+p.a,0),S2=new Set([ab,Q[0].a].filter(x=>x!==c));while(S2.size<2)S2.add(c+ri(2,9));
+ const mx=Math.max(...f.o.map(q=>q[0])),my=Math.max(...f.o.map(q=>q[1])),pt=p=>p.map(q=>`${8+q[0]*10},${8+q[1]*10}`).join(' ');
+ const x=mkQ(`Күрделі фигураны бөліктерге бөлдік: ${Q.map(p=>p.t).join('; ')}.${sub?' Тесік/қиылған бөлік фигурадан алынады.':''} Бүкіл фигураның ауданы?<svg viewBox='0 0 ${mx*10+16} ${my*10+16}' style='width:${mx*10+16}px;max-width:100%;display:block;margin:8px 0'>${P(pt(f.o),B)}${f.h?P(pt(f.h),'var(--card)',1):''}</svg>`,fmt(c),[...S2].slice(0,2).map(fmt),Q.map((p,i)=>(i?(p.sub?'− ':'+ '):'')+fmt(p.a)).join(' ')+' = '+fmt(c)+'.');x.tk=tk||'';return x}
+const ER2=[()=>{const a=ri(4,12),h=2*ri(2,6);return mkQ(`Үшбұрыштың табаны ${a}, биіктігі ${h}. Оқушы: S = ${a} · ${h} = ${a*h}. Қате неде?`,'Нәтижені екіге бөлмеген',['Биіктікті қате алған','Табанды қоспаған'],`S = a · h / 2 = ${a*h/2}.`)},
+()=>{const a=ri(2,6),b=ri(7,12),h=ri(3,6);return mkQ(`Трапецияның табандары ${a} және ${b}, биіктігі ${h}. Оқушы: S = ${a} · ${b} · ${h} / 2 = ${a*b*h/2}. Қате неде?`,'Табандарды қосу керек, көбейтпейді',['Биіктікті алмаған','Нәтижені екіге бөлмеген'],`S = (${a} + ${b}) · ${h} / 2 = ${(a+b)*h/2}.`)},
+()=>{const a=ri(6,12),h=ri(3,6);return mkQ(`Параллелограмның табаны ${a}, биіктігі ${h}. Оқушы: S = ${a} · ${h} / 2 = ${a*h/2}. Қате неде?`,'Артық екіге бөлген',['Биіктікті қате алған','Табанды қоспаған'],`Параллелограмда екіге бөлмейді: S = ${a} · ${h} = ${a*h}.`)},
+()=>{const a=ri(4,10),b=ri(4,10);return mkQ(`Ромбтың диагональдары ${a} және ${b}. Оқушы: S = (${a} + ${b}) / 2 = ${fmt((a+b)/2)}. Қате неде?`,'Диагональдарды қосқан, көбейту керек',['Қабырғаны алмаған','Периметрді есептеген'],`S = ${a} · ${b} / 2 = ${fmt(a*b/2)}.`)},
+()=>{const a=ri(5,9),b=a+ri(1,3);return mkQ(`Тіктөртбұрыштың қабырғалары ${a} және ${b}. Оқушы: S = ${a} + ${b} = ${a+b}. Қате неде?`,'Қосқан, көбейту керек',['Екіге бөлмеген','Периметрді есептеген'],`S = ${a} · ${b} = ${a*b}.`)}];
+const EM={tri:0,trap:1,par:2,rho:3,rect:4};
+LG[4]=[...ER,...ER2];LG[5]=[()=>G_cq(cfg.tp||KS[ri(0,4)])];
+function genErr(){const n=Math.min(cfg.n,8);if(cfg.tp){const i=EM[cfg.tp],pool=[ER[i],ER2[i]];return Array.from({length:n},(_,j)=>pool[j%2]())}return sh([...ER,...ER2]).slice(0,n).map(f=>f())}
+function genQuiz(){const it=[];for(let i=0;i<cfg.n;i++){const l=cfg.lvl||ri(1,6);let x;for(let t=0;t<60;t++){const f=LG[l][ri(0,LG[l].length-1)];x=f();if(!cfg.tp||topicOf(x)===cfg.tp)break}x.l=l;it.push(x)}return it}
+const LT2=[()=>{const a=2*ri(2,5),h=ri(2,5);return{t:`Желкеннің табаны ${a} м, биіктігі ${h} м (үшбұрыш). Мата ауданы (м²)?`,a:a*h/2,h:'үшбұрыш: S = a · h / 2'}},
+()=>{const a=ri(6,10),b=ri(11,16),h=2*ri(2,3);return{t:`Жер телімі трапеция тәрізді: параллель жақтары ${a} м және ${b} м, арақашықтығы ${h} м. Ауданы (м²)?`,a:(a+b)*h/2,h:'трапеция: S = (a + b) · h / 2'}},
+()=>{const a=2*ri(3,6),b=ri(4,9);return{t:`Ромб тәрізді плитканың диагональдары ${a} см және ${b} см. Ауданы (см²)?`,a:a*b/2,h:'ромб: S = d₁ · d₂ / 2'}},
+()=>{const a=ri(4,9),h=ri(2,5);return{t:`Параллелограмм пішінді жердің табаны ${a} м, биіктігі ${h} м. Ауданы (м²)?`,a:a*h,h:'параллелограмм: S = a · h'}},
+()=>{const a=ri(4,9),b=ri(3,7);return{t:`Тіктөртбұрыш бақшаның өлшемі ${a} м × ${b} м. Ауданы (м²)?`,a:a*b,h:'тіктөртбұрыш: S = a · b'}}];
+const LTA=[...LT,...LT2],LTK={rect:[0,5,10],tri:[1,6],trap:[2,7],rho:[3,8],par:[4,9]};
+function genLife(){const n=Math.min(cfg.n,8),ix=cfg.tp?LTK[cfg.tp]:null,fs=ix?Array.from({length:n},(_,j)=>LTA[ix[j%ix.length]]):sh(LTA).slice(0,n);CUR.life=fs.map(f=>f());
+ $('#lifeBox').innerHTML=CUR.life.map((t,i)=>`<div class='card'><h3>${i+1}. ${t.t}</h3><div class='row'><input type='text' id='l${i}' inputmode='decimal' placeholder='жауабы'><button onclick='lc(${i})'>Тексеру</button></div><div class='ex' id='lx${i}'></div></div>`).join('')}
+NEW.quiz=()=>{seedFor('q');render('#quizBox','quiz',genQuiz());note();lvUI();tpBar('quiz',$('#quizBox'))};
+NEW.err=()=>{seedFor('e');render('#errBox','err',genErr().map(x=>(x.l=4,x)));note();tpBar('err',$('#errBox'))};
+NEW.life=()=>{seedFor('l');genLife();note();tpBar('life',$('#lifeBox'))};
+NEW.comp=()=>{seedFor('c');genComp();tpBar('comp',$('#compSvg').parentNode)};
+function watchCls(){}
+function joinCard(){const lv=sc.lv||{};return '<div class="card"><h3>Деңгейлер бойынша нәтиже</h3>'+LVN.slice(1).map((n,i)=>{const a=lv[i+1]||[0,0],p=a[1]?Math.round(a[0]/a[1]*100):0;return `<p>${n}: ${a[0]} / ${a[1]}<div class='bar'><i style='width:${p}%'></i></div></p>`}).join('')+'</div>'}
+function applyRole(){const b=document.querySelector(`nav button[data-t='teach']`);if(b)b.style.display=sc.role==='teacher'?'':'none';$('#roleBtn').textContent='Рөл: '+(sc.role==='teacher'?'Мұғалім':'Оқушы');muUI();renderCards()}
+
+/* ---- Rect drag, match game, weak topic, share, mastery, inverse, multi-way composite ---- */
+AC2.match='#06b6d4';
+function rectAct(){$('#prev').disabled=$('#next').disabled=true;$('#stepN').textContent='';const W=28;let a=3,b=2,ta=ri(2,9),tb=ri(2,6),ok=0;
+ $('#labSvg').innerHTML=S(320,232,`<g id='rg'></g><circle id='rh' r='13' fill='${O}' stroke='var(--ac)' stroke-width='2' style='cursor:grab;touch-action:none'/>`);
+ const sv=$('#labSvg svg'),rh=$('#rh'),rg=$('#rg');
+ const draw=()=>{let g='';for(let i=0;i<a;i++)for(let j=0;j<b;j++)g+=`<rect x='${20+i*W}' y='${20+j*W}' width='${W}' height='${W}' fill='${B}'/>`;for(let i=0;i<=10;i++)g+=L(20+i*W,20,20+i*W,20+7*W,'var(--bd)');for(let j=0;j<=7;j++)g+=L(20,20+j*W,20+10*W,20+j*W,'var(--bd)');g+=P(`20,20 ${20+a*W},20 ${20+a*W},${20+b*W} 20,${20+b*W}`,'none');rg.innerHTML=g;rh.setAttribute('cx',20+a*W);rh.setAttribute('cy',20+b*W);
+  $('#labF').textContent=`${a} · ${b} = ${a*b}`;
+  if(a===ta&&b===tb){if(!ok){ok=1;beep(1);seen.add('rect');save('seen',[...seen])}$('#labTx').textContent=`Дұрыс! ${a} баған × ${b} қатар = ${a*b} торкөз, яғни S = a · b. Жаңа тапсырма үшін «Қайта ойнату» батырмасын бас.`}
+  else $('#labTx').textContent=`Бұрыштағы дөңгелекті сүйреп, ұзындығы ${ta}, ені ${tb} тіктөртбұрыш жаса (қазір ${a} × ${b}).`};
+ const pt=e=>{const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(sv.getScreenCTM().inverse())};let on=0;
+ rh.onpointerdown=e=>{on=1;rh.setPointerCapture(e.pointerId)};rh.onpointermove=e=>{if(!on)return;const p=pt(e);a=Math.max(1,Math.min(10,Math.round((p.x-20)/W)));b=Math.max(1,Math.min(7,Math.round((p.y-20)/W)));draw()};rh.onpointerup=()=>{on=0};draw()}
+function weakTopic(){let w=null,r=2;KS.forEach(k=>{const a=(sc.tp||{})[k];if(a&&a[1]>=2&&a[0]/a[1]<r&&a[0]/a[1]<.8){r=a[0]/a[1];w=k}});return w}
+function trainWeak(){const k=weakTopic();if(!k){toast('Әлсіз тақырып әзірге жоқ: алдымен бірнеше тапсырма шеш');return}cfg.tp=k;cfg.lvl=0;show('quiz')}
+NEW.focus=trainWeak;
+function lvUI(){$('#lvBtns').innerHTML=LVN.map((n,i)=>`<button class='${cfg.lvl===i?'pri':''}' onclick='cfg.lvl=${i};NEW.quiz()'>${n}</button>`).join('');const b=$('#focBtn');b.style.display='';b.textContent='Әлсіз тақырыпты жаттықтыр'}
+function resText(){let r=0,t=0;Object.values(sc.tp||{}).forEach(a=>{r+=a[0];t+=a[1]});const w=weakTopic();return `${sc.nm||'Оқушы'}: ${r}/${t} дұрыс жауап${t?' ('+Math.round(r/t*100)+'%)':''}, әлсіз тақырып: ${w?NM[w]:'жоқ'}, жетістік: ${(sc.bd||[]).length}/${BD.length}.`}
+function fallbackCopy(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Көшірілді: мұғалімге жібер')}catch(e){toast('Мәтінді қолмен белгілеп көшір')}a.remove()}
+function copyRes(){const n=$('#shn');if(n&&n.value.trim())save('nm',n.value.trim());const t=resText();$('#shm').textContent=t;try{navigator.clipboard.writeText(t).then(()=>toast('Көшірілді: мұғалімге жібер'),()=>fallbackCopy(t))}catch(e){fallbackCopy(t)}}
+function joinCard(){const tp=sc.tp||{},lv=sc.lv||{},w=weakTopic();
+ let h=`<div class='card'><h3>Фигуралар бойынша меңгеру</h3>`+[...KS,'comp'].map(k=>{const a=tp[k]||[0,0],p=a[1]?Math.round(a[0]/a[1]*100):0;return `<p>${k==='comp'?'Күрделі фигура':NM[k]}: ${p}% (${a[0]} / ${a[1]})${k===w?' — әлсіз':''}<div class='bar'><i style='width:${p}%;background:${a[1]&&p<60?'var(--bad)':'var(--ok)'}'></i></div></p>`}).join('')+`<button class='pri' onclick='trainWeak()'>Әлсіз тақырыпты жаттықтыр</button></div>`;
+ h+=`<div class='card'><h3>Деңгейлер бойынша нәтиже</h3>`+LVN.slice(1).map((n,i)=>{const a=lv[i+1]||[0,0],p=a[1]?Math.round(a[0]/a[1]*100):0;return `<p>${n}: ${a[0]} / ${a[1]}<div class='bar'><i style='width:${p}%'></i></div></p>`}).join('')+`</div>`;
+ h+=`<div class='card'><h3>Нәтижені мұғалімге жіберу</h3><div class='row'><input type='text' id='shn' value='${esc(sc.nm||'')}' placeholder='Аты, сыныбы' style='width:180px'><button class='pri' onclick='copyRes()'>Нәтижемді көшіру</button></div><p class='ex' id='shm'></p></div>`;return h}
+let mg;
+function genMatch(){rnd=Math.random;const its=sh(KS).slice(0,4).map(k=>{const v=RV[k](),c=AR[k](v),d=[...v];if(k==='tri')d[2]=ri(0,v[0]);if(k==='par')d[2]=ri(1,3);return{k,v,c,d}});mg={its,sel:{},done:new Set(),ord:[0,1,2].map(()=>sh([0,1,2,3]))};drawMatch()}
+function mgCard(c,i){const t=mg.its[i];return c===0?`<div style='width:100%;max-width:150px;margin:auto'>${S(340,200,PL[t.k].d(t.d))}</div>`:c===1?`<b>${F[t.k]}</b>`:`S = ${E2[t.k](t.v)} = ${fmt(t.c)}`}
+function drawMatch(){const H=['Фигура','Формула','Есептеу жолы'];$('#matchBox').innerHTML=`<div style='display:grid;grid-template-columns:repeat(3,1fr);gap:8px'>`+[0,1,2].map(c=>`<div><b class='mu'>${H[c]}</b>`+mg.ord[c].map(i=>`<button class='opt ${mg.done.has(i)?'ok':''} ${mg.sel[c]===i?'on':''}' style='text-align:center;min-height:64px;margin:6px 0' onclick='mgPick(${c},${i})'>${mgCard(c,i)}</button>`).join('')+'</div>').join('')+'</div>'}
+function mgPick(c,i){if(mg.done.has(i))return;mg.sel[c]=mg.sel[c]===i?undefined:i;const s=mg.sel;
+ if(s[0]!==undefined&&s[1]!==undefined&&s[2]!==undefined){if(s[0]===s[1]&&s[1]===s[2]){mg.done.add(i);mg.sel={};beep(1);recT(mg.its[i].k,2,true);if(mg.done.size===4){inc('match');toast('Барлығын дұрыс таптың!');beep(2)}}else{beep(0);recT(mg.its[s[0]].k,2,false);mg.sel={};toast('Бұл карточкалар сәйкес емес, қайта көр')}}
+ drawMatch()}
+NEW.match=genMatch;
+function G_inv(){const t=ri(0,4);let q,c,w,e;
+ if(t===0){const a=ri(3,9),b=ri(3,9),S=a*b;q=`Тіктөртбұрыштың ауданы ${S}, бір қабырғасы ${a}. Екінші қабырғасы?`;c=b;w=[S-a,S*a];e=`S = a · b, сондықтан b = S / a = ${S} / ${a} = ${b}.`}
+ else if(t===1){const a=ri(4,10),h=ri(3,8),S=a*h/2;q=`Үшбұрыштың ауданы ${fmt(S)}, табаны ${a}. Биіктігі?`;c=h;w=[S/a,S*a];e=`S = a · h / 2, сондықтан h = 2S / a = ${fmt(2*S)} / ${a} = ${h}.`}
+ else if(t===2){const a=ri(4,10),h=ri(3,8),S=a*h;q=`Параллелограмның ауданы ${S}, табаны ${a}. Биіктігі?`;c=h;w=[2*h,S-a];e=`S = a · h, сондықтан h = S / a = ${S} / ${a} = ${h}.`}
+ else if(t===3){const a=2*ri(3,6),b=ri(3,9),S=a*b/2;q=`Ромбтың ауданы ${S}, бір диагоналі ${a}. Екінші диагоналі?`;c=b;w=[S/a,S*a];e=`S = d₁ · d₂ / 2, сондықтан d₂ = 2S / d₁ = ${2*S} / ${a} = ${b}.`}
+ else{const a=ri(2,6),b=ri(7,12),h=2*ri(2,4),S=(a+b)*h/2;q=`Трапецияның ауданы ${S}, кіші табаны ${a}, биіктігі ${h}. Үлкен табаны?`;c=b;w=[2*S/h,S/h];e=`S = (a + b) · h / 2, сондықтан b = 2S / h − a = ${2*S/h} − ${a} = ${b}.`}
+ w=[...new Set(w.filter(x=>x!==c))];while(w.length<2)w.push(c+ri(1,5));return mkQ(q,fmt(c),w.slice(0,2).map(fmt),e)}
+LG[3]=[G_cp,G_cp,G_un,G_inv];LG[6]=[G_res,G_sc,G_inv];
+const CL4=[B,O,'rgba(16,185,129,.4)','rgba(236,72,153,.35)'];
+const CT2=[
+['tri',()=>{const w=2*ri(2,5),h=ri(3,6),r=ri(2,4),R=[[0,r],[w,r],[w,r+h],[0,r+h]];return{o:[[0,r],[w/2,0],[w,r],[w,r+h],[0,r+h]],ways:[{n:'Тәсіл 1: төбесі мен қабырғасы',parts:[{t:`Төбесі (үшбұрыш): табаны ${w}, биіктігі ${r}`,a:w*r/2,p:[[0,r],[w/2,0],[w,r]]},{t:`Қабырғасы (тіктөртбұрыш): ${w} × ${h}`,a:w*h,p:R}]},{n:'Тәсіл 2: төбесін екіге бөлу',parts:[{t:`Қабырғасы (тіктөртбұрыш): ${w} × ${h}`,a:w*h,p:R},{t:`Сол жақ үшбұрыш: табаны ${w/2}, биіктігі ${r}`,a:w*r/4,p:[[0,r],[w/2,0],[w/2,r]]},{t:`Оң жақ үшбұрыш: табаны ${w/2}, биіктігі ${r}`,a:w*r/4,p:[[w/2,r],[w/2,0],[w,r]]}]}]}}],
+['tri',()=>{const A=ri(6,10),Bb=ri(5,8),C=ri(2,4),D=ri(2,4);return{o:[[0,0],[A,0],[A,Bb-D],[A-C,Bb],[0,Bb]],ways:[{n:'Тәсіл 1: тіктөртбұрыштан үшбұрышты алу',parts:[{t:`Тіктөртбұрыш: ${A} × ${Bb}`,a:A*Bb,p:[[0,0],[A,0],[A,Bb],[0,Bb]]},{t:`Қиылған үшбұрыш (алынады): тік қабырғалары ${C} және ${D}`,a:C*D/2,sub:1,p:[[A,Bb-D],[A,Bb],[A-C,Bb]]}]},{n:'Тәсіл 2: тіктөртбұрыш пен трапеция',parts:[{t:`Жоғарғы тіктөртбұрыш: ${A} × ${Bb-D}`,a:A*(Bb-D),p:[[0,0],[A,0],[A,Bb-D],[0,Bb-D]]},{t:`Төменгі трапеция: табандары ${A} және ${A-C}, биіктігі ${D}`,a:(2*A-C)*D/2,p:[[0,Bb-D],[A,Bb-D],[A-C,Bb],[0,Bb]]}]}]}}],
+CT[2],
+['rect',()=>{const A=ri(7,11),Bb=ri(6,9),C=ri(2,A-4),D=ri(2,Bb-3),x=ri(1,A-C-1),y=ri(1,Bb-D-1),H=[[x,y],[x+C,y],[x+C,y+D],[x,y+D]],O2=[[0,0],[A,0],[A,Bb],[0,Bb]];return{o:O2,h:H,ways:[{n:'Тәсіл 1: үлкен фигурадан тесікті алу',parts:[{t:`Үлкен тіктөртбұрыш: ${A} × ${Bb}`,a:A*Bb,p:O2},{t:`Тесік (алынады): ${C} × ${D}`,a:C*D,sub:1,p:H}]},{n:'Тәсіл 2: рамканы 4 тіктөртбұрышқа бөлу',parts:[{t:`Жоғарғы: ${A} × ${y}`,a:A*y,p:[[0,0],[A,0],[A,y],[0,y]]},{t:`Төменгі: ${A} × ${Bb-y-D}`,a:A*(Bb-y-D),p:[[0,y+D],[A,y+D],[A,Bb],[0,Bb]]},{t:`Сол жақ: ${x} × ${D}`,a:x*D,p:[[0,y],[x,y],[x,y+D],[0,y+D]]},{t:`Оң жақ: ${A-x-C} × ${D}`,a:(A-x-C)*D,p:[[x+C,y],[A,y],[A,y+D],[x+C,y+D]]}]}]}}],
+['trap',()=>{const w=2*ri(3,5),a=w-2*ri(1,2),h=ri(3,5),r=ri(2,3),d=(w-a)/2;return{o:[[0,r],[d,0],[d+a,0],[w,r],[w,r+h],[0,r+h]],ways:[{n:'Тәсіл 1: трапеция төбе мен қабырға',parts:[{t:`Төбесі (трапеция): табандары ${w} және ${a}, биіктігі ${r}`,a:(w+a)*r/2,p:[[0,r],[d,0],[d+a,0],[w,r]]},{t:`Қабырғасы (тіктөртбұрыш): ${w} × ${h}`,a:w*h,p:[[0,r],[w,r],[w,r+h],[0,r+h]]}]},{n:'Тәсіл 2: үлкен тіктөртбұрыштан екі үшбұрышты алу',parts:[{t:`Үлкен тіктөртбұрыш: ${w} × ${h+r}`,a:w*(h+r),p:[[0,0],[w,0],[w,r+h],[0,r+h]]},{t:`Сол жақ үшбұрыш (алынады): табаны ${d}, биіктігі ${r}`,a:d*r/2,sub:1,p:[[0,0],[d,0],[0,r]]},{t:`Оң жақ үшбұрыш (алынады): табаны ${d}, биіктігі ${r}`,a:d*r/2,sub:1,p:[[d+a,0],[w,0],[w,r]]}]}]}}],
+['trap',()=>{const h=ri(3,5),a=ri(2,4),d=ri(1,3),b=a+2*d;return{o:[[0,h],[d,0],[d+a,0],[b,h]],ways:[{n:'Тәсіл 1: 2 үшбұрыш пен тіктөртбұрыш',parts:[{t:`Сол жақ үшбұрыш: табаны ${d}, биіктігі ${h}`,a:d*h/2,p:[[0,h],[d,0],[d,h]]},{t:`Ортаңғы тіктөртбұрыш: ${a} × ${h}`,a:a*h,p:[[d,0],[d+a,0],[d+a,h],[d,h]]},{t:`Оң жақ үшбұрыш: табаны ${d}, биіктігі ${h}`,a:d*h/2,p:[[d+a,0],[b,h],[d+a,h]]}]},{n:'Тәсіл 2: параллелограмм мен үшбұрыш',parts:[{t:`Параллелограмм: табаны ${a}, биіктігі ${h}`,a:a*h,p:[[0,h],[d,0],[d+a,0],[a,h]]},{t:`Үшбұрыш: табаны ${2*d}, биіктігі ${h}`,a:d*h,p:[[a,h],[b,h],[d+a,0]]}]}]}}],
+CT[6],CT[7]];
+function mkComp(tk){const L2=CT2.filter(t=>!tk||t[0]===tk),f=L2[ri(0,L2.length-1)][1]();f.tot=f.ways[0].parts.reduce((s,p)=>s+(p.sub?-p.a:p.a),0);const xs=f.o.map(q=>q[0]),ys=f.o.map(q=>q[1]);f.vb=[Math.max(...xs)*CS+20,Math.max(...ys)*CS+20];return f}
+function drawComp(){const f=cf,pt=p=>p.map(q=>`${10+q[0]*CS},${10+q[1]*CS}`).join(' ');
+ const g=cw<0?P(pt(f.o),B)+(f.h?P(pt(f.h),'var(--card)',1):''):f.ways[cw].parts.map((p,i)=>P(pt(p.p),CL4[i],1)).join('');
+ $('#compSvg').innerHTML=`<svg viewBox='0 0 ${f.vb[0]} ${f.vb[1]}' style='width:${f.vb[0]}px;max-width:100%;margin:0 auto'>${g}</svg>`;
+ $('#compWays').innerHTML=f.ways.map((w,i)=>`<button class='${cw===i?'pri':''}' onclick='cw=${i};drawComp()'>${w.n}</button>`).join('');
+ $('#compIn').innerHTML=cw<0?`<p class='mu'>Алдымен бөлу тәсілін таңда${f.ways.length>1?' (бірнеше тәсіл бар, жауап бірдей болуы керек)':''}.</p>`:f.ways[cw].parts.map((p,i)=>`<p>${i+1}) ${p.t}<br>Ауданы: <input type='text' inputmode='decimal' id='cp${i}'></p>`).join('')+`<p>Бүкіл фигураның ауданы: <input type='text' inputmode='decimal' id='cpt'></p><button class='pri' onclick='chkComp()'>Тексеру</button><p class='ex' id='cfb'></p>`}
+function chkComp(){const f=cf,pn=id=>num($(id).value);let ok=1;const m=[];f.ways[cw].parts.forEach((p,i)=>{const g=Math.abs(pn('#cp'+i)-p.a)<.006;if(!g)ok=0;m.push(`${i+1}-бөлік: ${g?'дұрыс':'қайта есепте'}`)});const gt=Math.abs(pn('#cpt')-f.tot)<.006;if(!gt)ok=0;m.push(`Жалпы аудан: ${gt?'дұрыс':(f.ways[cw].parts.some(p=>p.sub)?'алынатын бөлікті алып таста':'бөліктердің аудандарын қос')}`);
+ $('#cfb').textContent=(ok?'Керемет! Жалпы аудан '+fmt(f.tot)+'.'+(f.ways.length>1?' Енді басқа тәсілді таңдап, жауап бірдей шығатынын тексер. ':' '):'')+m.join('; ');recT('comp',5,ok);beep(ok);if(ok&&!f.d){f.d=1;inc('comp')}}
+
+/* ---- Match game (2 columns), reliable sound ---- */
+function genMatch(){rnd=Math.random;const its=sh(KS).map(k=>{const v=RV[k](),c=AR[k](v),d=[...v];if(k==='tri')d[2]=ri(0,v[0]);if(k==='par')d[2]=ri(1,3);return{k,v,c,d}});mg={its,sel:{},done:new Set(),ord:[0,1].map(()=>sh(its.map((_,i)=>i)))};drawMatch()}
+function mgCard(c,i){const t=mg.its[i];return c===0?`<div style='width:100%;max-width:170px;margin:auto'>${S(340,200,PL[t.k].d(t.d))}</div>`:`<b>${F[t.k]}</b>`}
+function drawMatch(){const H=['Фигура','Формула'];$('#matchBox').innerHTML=`<div style='display:grid;grid-template-columns:repeat(2,1fr);gap:10px'>`+[0,1].map(c=>`<div><b class='mu'>${H[c]}</b>`+mg.ord[c].map(i=>`<button class='opt ${mg.done.has(i)?'ok':''} ${mg.sel[c]===i?'on':''}' style='text-align:center;min-height:70px;margin:6px 0' onclick='mgPick(${c},${i})'>${mgCard(c,i)}</button>`).join('')+'</div>').join('')+'</div>'}
+function mgPick(c,i){if(mg.done.has(i))return;mg.sel[c]=mg.sel[c]===i?undefined:i;const s=mg.sel;
+ if(s[0]!==undefined&&s[1]!==undefined){if(s[0]===s[1]){mg.done.add(i);mg.sel={};beep(1);recT(mg.its[i].k,2,true);if(mg.done.size===mg.its.length){inc('match');toast('Барлығын дұрыс таптың!');beep(2)}}else{beep(0);recT(mg.its[s[0]].k,2,false);mg.sel={};toast('Бұл фигура мен формула сәйкес емес, қайта көр')}}
+ drawMatch()}
+NEW.match=genMatch;
+function audio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+document.addEventListener('pointerdown',()=>{const c=audio();if(c&&!c.u){c.u=1;try{const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0)}catch(e){}}},{passive:true});
+function beep(k){if(sc.mute)return;const c=audio();if(!c)return;const f=k===2?[523,659,784,1047]:k?[660,880]:[260,190];f.forEach((x,i)=>{try{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.13;o.type='triangle';o.frequency.value=x;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.25)}catch(e){}})}
+function toggleMute(){save('mute',!sc.mute);muUI();if(!sc.mute)beep(1)}
+
+/* ---- Simplified navigation ---- */
+const GRP={home:'home',lab:'lab',play:'lab',quiz:'prac',err:'prac',life:'prac',comp:'prac',match:'prac',blitz:'game',ai:'ai',teach:'teach',me:'me'};
+const SUB={lab:[['lab','Формуланы өзің тап'],['play','Өлшемдерді өзгертіп жасау']],prac:[['quiz','Тест'],['err','Қате қай жерде?'],['life','Өмірдегі геометрия'],['comp','Күрделі фигуралар'],['match','Формуланы сәйкестендір']]};
+let LP='quiz',LL='lab';
+$('#nav').innerHTML=[['home','Басты бет'],['lab','Зертхана'],['prac','Жаттығу'],['game','Ойын'],['ai','AI көмекші'],['teach','Мұғалімге'],['me','Менің нәтижем']].map(t=>`<button data-t='${t[0]}'>${t[1]}</button>`).join('');
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
+function go(g){show(g==='prac'?LP:g==='lab'?LL:g==='game'?'blitz':g)}
+function subSel(t){const g=GRP[t],o=SUB[g];if(!o)return;if(g==='prac')LP=t;if(g==='lab')LL=t;const s=$('#'+t);let e=s.querySelector('.sub');if(!e){e=document.createElement('div');e.className='row sub';e.innerHTML=`<label class='mu'>Бөлім <select>${o.map(x=>`<option value='${x[0]}'>${x[1]}</option>`).join('')}</select></label>`;e.querySelector('select').onchange=ev=>show(ev.target.value);s.insertBefore(e,s.children[1]||null)}e.querySelector('select').value=t}
+function show(t){clearInterval(bz.i);if(t==='teach'&&sc.role!=='teacher')t='home';accent(t);document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===GRP[t]));if(t==='me')renderMe();if(t==='home')renderCards();if(NEW[t])NEW[t]();subSel(t);scrollTo(0,0)}
+window.renderCards=()=>{const C=[['lab','Зертхана','Формуланы фигураны өзің қозғалтып тап.'],['prac','Жаттығу','Тест, қате іздеу, өмірлік және күрделі есептер, сәйкестендіру.'],['game','Ойын','60 секундтық сайыс.']],w=weakTopic();
+ $('#cards').innerHTML=C.map(c=>`<div class='card'><h3>${c[1]}</h3><p class='mu'>${c[2]}</p><button class='pri' data-g='${c[0]}'>Ашу</button></div>`).join('')+(w?`<div class='card'><h3>Ұсыныс</h3><p class='mu'>Әлсіз тақырып: ${NM[w]}.</p><button data-w='1'>Жаттықтыр</button></div>`:'')}
+$('#cards').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g)go(b.dataset.g);else if(b.dataset.w)trainWeak()};
+function lvUI(){const e=$('#lvBtns');e.innerHTML=`<label class='mu'>Деңгей <select id='selL'>${LVN.map((n,i)=>`<option value='${i}'${cfg.lvl===i?' selected':''}>${n}</option>`).join('')}</select></label><label class='mu'>Тақырып <select id='selT'>${['',...KS].map(k=>`<option value='${k}'${(cfg.tp||'')===k?' selected':''}>${k?NM[k]:'Аралас'}</option>`).join('')}</select></label>`;$('#selL').onchange=ev=>{cfg.lvl=+ev.target.value;NEW.quiz()};$('#selT').onchange=ev=>{cfg.tp=ev.target.value;NEW.quiz()};$('#focBtn').style.display='none'}
+function tpBar(sec,anchor){if(sec==='quiz')return;let e=$('#tb_'+sec);if(!e){e=document.createElement('div');e.id='tb_'+sec;e.className='row';anchor.parentNode.insertBefore(e,anchor)}e.innerHTML=`<label class='mu'>Тақырып <select>${['',...KS].map(k=>`<option value='${k}'${(cfg.tp||'')===k?' selected':''}>${k?NM[k]:'Аралас'}</option>`).join('')}</select></label>`;e.querySelector('select').onchange=ev=>{cfg.tp=ev.target.value;NEW[sec]()}}
+function toggleSet(){const b=$('#setBox');b.style.display=b.style.display==='flex'?'none':'flex'}
+document.addEventListener('click',e=>{if(!e.target.closest('#setBox,#setBtn'))$('#setBox').style.display='none'});
+
+/* ---- Home redesign + varied quiz questions ---- */
+const CK={rect:'#3b82f6',tri:'#f59e0b',par:'#10b981',trap:'#ec4899',rho:'#8b5cf6'},MS={rect:'8,8 62,8 62,36 8,36',tri:'35,6 62,38 8,38',par:'16,8 66,8 54,38 4,38',trap:'18,8 52,8 66,38 4,38',rho:'35,4 64,22 35,40 6,22'};
+window.renderCards=()=>{let r=0,t=0;Object.values(sc.tp||{}).forEach(a=>{r+=a[0];t+=a[1]});const w=weakTopic(),W=`stroke='#fff' stroke-width='3' stroke-linejoin='round'`;
+ const hero=`<div class='hero'><div><h1>Формуланы жаттама,<br>өзің тап!</h1><p>Фигураны қозғалтып, аудан формуласының қайдан шыққанын өзің аш.</p><div class='row'><button data-g='lab'>Бастау</button><button class='g' data-d='1'>Күн тапсырмасы</button></div></div>
+ <svg viewBox='0 0 360 250' style='width:100%;max-width:380px;margin:auto'><g class='fl'><polygon points='20,140 120,140 120,210 20,210' fill='#60a5fa' ${W}/><text x='70' y='180' fill='#fff' font-size='13' text-anchor='middle' font-weight='700'>a · b</text></g>
+ <g class='fl' style='animation-delay:-1.2s'><polygon points='175,25 250,135 100,135' fill='#fbbf24' ${W}/><text x='175' y='108' fill='#fff' font-size='13' text-anchor='middle' font-weight='700'>a · h / 2</text></g>
+ <g class='fl' style='animation-delay:-2.4s'><polygon points='252,152 342,152 322,212 232,212' fill='#34d399' ${W}/><text x='287' y='188' fill='#fff' font-size='13' text-anchor='middle' font-weight='700'>a · h</text></g>
+ <g class='fl' style='animation-delay:-3.1s'><polygon points='132,158 236,158 218,214 150,214' fill='#f472b6' ${W}/><text x='184' y='191' fill='#fff' font-size='11' text-anchor='middle' font-weight='700'>(a+b)h/2</text></g>
+ <g class='fl' style='animation-delay:-4s'><polygon points='292,40 345,88 292,136 239,88' fill='#a78bfa' ${W}/><text x='292' y='92' fill='#fff' font-size='11' text-anchor='middle' font-weight='700'>d₁d₂/2</text></g></svg></div>`;
+ const ic=d=>`<svg viewBox='0 0 40 40' width='40' height='40' fill='none' stroke='#fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'>${d}</svg>`;
+ const T=[['lab','Зертхана','Фигураны өзің қозғалтып формуланы тап','linear-gradient(135deg,#3b82f6,#6366f1)',ic("<path d='M6 32 L20 8 L34 32 Z'/><path d='M14 32 L20 22 L26 32'/>")],['prac','Жаттығу','Тест, қате іздеу, өмірлік және күрделі есептер','linear-gradient(135deg,#8b5cf6,#ec4899)',ic("<rect x='7' y='7' width='26' height='26' rx='5'/><path d='M13 21 L18 26 L28 14'/>")],['game','Ойын','60 секундтық сайыс: неше есеп шығара аласың?','linear-gradient(135deg,#f59e0b,#ef4444)',ic("<circle cx='20' cy='23' r='13'/><path d='M20 23 L20 14 M15 5 H25'/>")]];
+ const tiles=`<div class='tiles'>`+T.map(c=>`<div class='tile' data-g='${c[0]}' style='background:${c[3]}'><div>${c[4]}<h3>${c[1]}</h3><p>${c[2]}</p></div></div>`).join('')+`</div>`;
+ const stats=t?`<div class='stats'><div><b>${t}</b><span>тапсырма</span></div><div><b>${Math.round(r/t*100)}%</b><span>дұрыс жауап</span></div><div><b>${(sc.bd||[]).length}/${BD.length}</b><span>жетістік</span></div></div>`:'';
+ const rec=w?`<div class='card' style='display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap'><span>Әлсіз тақырып: <b>${NM[w]}</b></span><button class='pri' data-w='1'>Жаттықтыр</button></div>`:'';
+ const chips=`<h3 style='margin:18px 0 4px'>Бес фигура — бес формула</h3><div class='chips'>`+KS.map(k=>`<button class='chip' data-k='${k}'><svg viewBox='0 0 70 44' width='70' height='44'><polygon points='${MS[k]}' fill='${CK[k]}' fill-opacity='.85'/></svg><b>${NM[k]}</b><span>${F[k]}</span></button>`).join('')+`</div>`;
+ const h=$('#home');h.innerHTML=hero+stats+tiles+rec+chips;
+ h.onclick=e=>{const b=e.target.closest('[data-g],[data-k],[data-w],[data-d]');if(!b)return;if(b.dataset.g)go(b.dataset.g);else if(b.dataset.k){pick(b.dataset.k);show('lab')}else if(b.dataset.w)trainWeak();else daily()}};
+const WY2=[['Үшбұрыштың биіктігі қандай кесінді?','Төбеден қарсы табанға түсірілген перпендикуляр',['Көлбеу қабырға','Табанның жартысы']],['Екі үшбұрыштың табаны мен биіктігі бірдей, пішіні әртүрлі. Аудандары қалай?','Тең, себебі аудан табан мен биіктікке тәуелді',['Әртүрлі','Пішініне байланысты']],['Тіктөртбұрыштың ауданы неге квадрат бірлікпен (см², м²) өлшенеді?','Ұзындықты енге көбейтеміз, бірліктер де көбейеді',['Периметр сияқты','Бірлік көбейтуге байланыссыз']],['Тіктөртбұрышты диагональ арқылы бөлсек не шығады?','Екі тең үшбұрыш',['Екі параллелограмм','Екі трапеция']],['Параллелограмның биіктігі қайда өлшенеді?','Табандар арасындағы перпендикуляр',['Көлбеу қабырға бойында','Диагональ бойында']],['Параллелограммды қиып, үшбұрышты жылжытқанда қандай фигура шығады?','Тіктөртбұрыш',['Үшбұрыш','Трапеция']],['Трапецияның биіктігі қандай кесінді?','Табандар арасындағы перпендикуляр қашықтық',['Бүйір қабырға','Орта сызық']],['Екі бірдей трапецияны біріктірсек қандай фигура шығады?','Параллелограмм',['Ромб','Тіктөртбұрыш міндетті түрде']],['Ромбтың диагональдары қиылысқанда қандай бұрыш жасайды?','Тік бұрыш (90°)',['45°','60°']],['Ромбтың диагональдары оны неше үшбұрышқа бөледі?','4 тең тікбұрышты үшбұрышқа',['2 үшбұрышқа','3 үшбұрышқа']]];
+const WYA=[...WY,...WY2];
+function G_why(){const w=WYA[ri(0,WYA.length-1)];return mkQ(w[0],w[1],w[2],'Формула зертханасында осы қадамдарды өзің жасап көр.')}
+function G_fm2(){const k=KS[ri(0,4)],x=mkQ(`${F[k]} формуласы қай фигураның ауданына тиесілі?`,NM[k],sh(KS.filter(y=>y!==k)).slice(0,2).map(y=>NM[y]),EX[k]);x.tk=k;return x}
+function G_res3(tk){const k=tk||KS[ri(0,4)],p=ri(2,4),r=ri(2,4),v=ri(0,2),m=GN[k];let q,n,e;
+ if(k==='rect'){if(v===0){q=`${m} ұзындығын ${p} есе, енін ${r} есе үлкейттік. Ауданы неше есе өседі?`;n=p*r;e=`S = a · b: ${p} · ${r} = ${p*r}.`}else if(v===1){q=`${m} ұзындығын ${p} есе үлкейтіп, енін ${p} есе кішірейттік. Ауданы қалай өзгереді?`;n=1;e=`a · ${p} және b / ${p}: көбейтінді өзгермейді.`}else{q=`${m} екі қабырғасын да ${p} есе үлкейттік. Ауданы неше есе өседі?`;n=p*p;e=`${p} · ${p} = ${p*p}.`}}
+ else if(k==='tri'){if(v===0){q=`${m} табанын ${p} есе, биіктігін ${r} есе үлкейттік. Ауданы неше есе өседі?`;n=p*r;e=`Екі өлшем де көбейеді: ${p} · ${r} = ${p*r}.`}else if(v===1){q=`${m} табанын ${p} есе үлкейттік, биіктігі өзгермеді. Ауданы неше есе өседі?`;n=p;e='S = a · h / 2: тек табан өсті.'}else{q=`${m} табанын ${p} есе үлкейтіп, биіктігін ${p} есе кішірейттік. Ауданы қалай өзгереді?`;n=1;e=`a · ${p} және h / ${p}: көбейтінді өзгермейді.`}}
+ else if(k==='par'){if(v===0){q=`${m} табанын ${p} есе, биіктігін ${r} есе үлкейттік. Ауданы неше есе өседі?`;n=p*r;e=`S = a · h: ${p} · ${r} = ${p*r}.`}else if(v===1){q=`${m} табанын ${p} есе үлкейтіп, биіктігін ${p} есе кішірейттік. Ауданы қалай өзгереді?`;n=1;e=`a · ${p} және h / ${p}: көбейтінді өзгермейді.`}else{q=`${m} табаны мен биіктігін екеуін де ${p} есе үлкейттік. Ауданы неше есе өседі?`;n=p*p;e=`${p} · ${p} = ${p*p}.`}}
+ else if(k==='trap'){if(v===0){q=`${m} екі табанын ${p} есе үлкейттік, биіктігі өзгермеді. Ауданы неше есе өседі?`;n=p;e='(a + b) өседі, h өзгермейді.'}else if(v===1){q=`${m} биіктігін ${p} есе үлкейттік, табандары өзгермеді. Ауданы неше есе өседі?`;n=p;e='S = (a + b) · h / 2: тек h өсті.'}else{q=`${m} екі табанын да, биіктігін де ${p} есе үлкейттік. Ауданы неше есе өседі?`;n=p*p;e=`${p} · ${p} = ${p*p}.`}}
+ else{if(v===0){q=`${m} бір диагоналін ${p} есе үлкейттік, екіншісі өзгермеді. Ауданы неше есе өседі?`;n=p;e='S = d₁ · d₂ / 2: тек d₁ өсті.'}else if(v===1){q=`${m} екі диагоналін де ${p} есе үлкейттік. Ауданы неше есе өседі?`;n=p*p;e=`${p} · ${p} = ${p*p}.`}else{q=`${m} бір диагоналін ${p} есе үлкейтіп, екіншісін ${p} есе кішірейттік. Ауданы қалай өзгереді?`;n=1;e=`d₁ · ${p} және d₂ / ${p}: көбейтінді өзгермейді.`}}
+ const W2=[...new Set([p+r,p,r,1,2*n,n+1].filter(x=>x!==n))],fm=x=>x===1?'өзгермейді':`${x} есе өседі`;return mkQ(q,fm(n),sh(W2).slice(0,2).map(fm),e)}
+LG[1]=[G_rec,G_fm,G_fm2];LG[2]=[G_why];LG[6]=[()=>G_res3(cfg.tp),()=>G_res3(cfg.tp),G_inv];
+function genQuiz(){const it=[],seenQ=new Set();for(let i=0;i<cfg.n;i++){const ord=cfg.lvl?[cfg.lvl,...sh([1,2,3,4,5,6].filter(x=>x!==cfg.lvl))]:sh([1,2,3,4,5,6]);let x=null,last=null,lv=0;out:for(const l of ord){for(let t=0;t<40;t++){const y=LG[l][ri(0,LG[l].length-1)]();last=y;lv=l;if((!cfg.tp||topicOf(y)===cfg.tp)&&!seenQ.has(y.q)){x=y;break out}}}if(!x)x=last;x.l=lv;seenQ.add(x.q);it.push(x)}return it}
+
+/* ---- Results ---- */
+function renderMe(){const it=[['Формула зертханасы: зерттелген фигура',(sc.seen||[]).length,5],['Өзің жасап көр: жасалған тапсырма',sc.play||0,10],['Біліміңді тексер: дұрыс жауап',sc.quiz||0,10],['Қате қай жерде?: табылған қате',sc.err||0,10],['Өмірдегі геометрия: шешілген есеп',sc.life||0,10],['Сайыс: үздік нәтиже',sc.best||0,20]];
+ $('#meBox').innerHTML=it.map(a=>`<div class="card"><b>${a[0]}</b>: ${a[1]}<div class="bar"><i style="width:${Math.min(100,a[1]/a[2]*100)}%"></i></div></div>`).join('')+'<p class="mu">Шкала бойынша мақсат: 10 тапсырма (зертханада 5 фигура).</p>'+badgeCard()+chartCard()+joinCard()}
+
+/* ---- Accounts (this device only) ---- */
+let authMode='in';
+const users=()=>jget('arealab_users',{});
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function hashPw(p,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:150000},k,256))}
+function sha256(str){const P=[],H=[],K=[];for(let n=2;K.length<64;n++){if(P.every(p=>n%p)){P.push(n);if(H.length<8)H.push((Math.sqrt(n)%1*2**32)|0);K.push((Math.cbrt(n)%1*2**32)|0)}}
+ const d=new TextEncoder().encode(str),len=((d.length+72)>>6)<<4,w=new Int32Array(len),R=(x,n)=>(x>>>n)|(x<<(32-n));d.forEach((x,i)=>w[i>>2]|=x<<(24-i%4*8));w[d.length>>2]|=128<<(24-d.length%4*8);w[len-1]=d.length*8;
+ for(let o=0;o<len;o+=16){const m=Array.from(w.slice(o,o+16));let[a,b,c,e,f,g,h,i]=H;for(let t=0;t<64;t++){if(t>15){const x=m[t-15],y=m[t-2];m[t]=(m[t-16]+(R(x,7)^R(x,18)^(x>>>3))+m[t-7]+(R(y,17)^R(y,19)^(y>>>10)))|0}
+  const t1=(i+(R(f,6)^R(f,11)^R(f,25))+((f&g)^(~f&h))+K[t]+m[t])|0,t2=((R(a,2)^R(a,13)^R(a,22))+((a&b)^(a&c)^(b&c)))|0;i=h;h=g;g=f;f=(e+t1)|0;e=c;c=b;b=a;a=(t1+t2)|0}
+  [a,b,c,e,f,g,h,i].forEach((v,j)=>H[j]=(H[j]+v)|0)}
+ return H.map(v=>(v>>>0).toString(16).padStart(8,'0')).join('')}
+function hashJs(p,salt){let h=salt;for(let i=0;i<2000;i++)h=sha256(h+'|'+salt+'|'+p);return h}
+const newSalt=()=>{try{return hex(crypto.getRandomValues(new Uint8Array(16)))}catch(e){return Math.random().toString(36).slice(2)+Date.now().toString(36)}};
+/* accounts made by the previous version have no alg field and use PBKDF2 */
+const check=async(p,u)=>(u.alg==='js'?hashJs(p,u.salt):await hashPw(p,u.salt))===u.hash;
+function setMode(m){authMode=m;document.querySelectorAll('#authBox .up').forEach(e=>e.hidden=m!=='up');$('#tabIn').className=m==='in'?'pri':'';$('#tabUp').className=m==='up'?'pri':'';$('#aGo').textContent=m==='in'?'Кіру':'Тіркелу';$('#aPass').autocomplete=m==='in'?'current-password':'new-password';$('#aErr').textContent=''}
+function lock(on){$('#authBox').style.display=on?'flex':'none';document.querySelectorAll('header,main').forEach(e=>e.inert=on)}
+function resetState(){draft=[];tchat=[];clearInterval(bz.i);clearTimeout(ptm);bz={};chat=[];mg=undefined;cf=undefined;cw=-1;Object.assign(cfg,{lvl:0,n:5,seed:'',tp:''});LP='quiz';LL='lab';
+ ['quizBox','errBox','lifeBox','blitzBox','matchBox','meBox','teachBox','compSvg','compWays','compIn','aiChat','pr','vList','vAdmin','buildBox','journalBox','tasksBox','taiChat'].forEach(i=>{const e=$('#'+i);if(e)e.innerHTML=''});$('#aiIn').value='';$('#setBox').style.display='none';$('#pwBox').style.display='none'}
+function enter(login){const u=users()[login];if(!u)return;resetState();me=login;sc=jget(dataKey(),{});sc.nm=sc.nm||u.name;sc.role=u.role;seen=new Set(sc.seen||[]);ST.set(dataKey(),JSON.stringify(sc));
+ $('#who').textContent=u.name+' ('+login+')';$('#authForm').reset();lock(false);applyRole();renderLab();show('home');if(db&&uid)restoreMe().then(cloudUI)}
+function logout(){ST.del('arealab_session');try{sessionStorage.removeItem('arealab_session')}catch(e){}resetState();me=null;sc={};seen=new Set();show('home');$('#who').textContent='';$('#authForm').reset();$('#aPass').type=$('#aPass2').type='password';setMode('in');lock(true)}
+function remember(login,keep){if(keep)ST.set('arealab_session',login);else{ST.del('arealab_session');try{sessionStorage.setItem('arealab_session',login)}catch(e){}}}
+async function authSubmit(ev){ev.preventDefault();const E=t=>$('#aErr').textContent=t,login=$('#aLogin').value.trim().normalize('NFC').toLowerCase(),p=$('#aPass').value,keep=$('#aKeep').checked,btn=$('#aGo');E('');
+ if(!login||login==='__proto__')return E(login?'Басқа логин таңда.':'Логинді жаз.');
+ if(!p)return E('Парольді енгіз.');
+ btn.disabled=true;
+ try{const all=users(),has=Object.prototype.hasOwnProperty.call(all,login);
+  if(authMode==='up'){const name=$('#aName').value.trim()||$('#aLogin').value.trim();
+   if(p!==$('#aPass2').value)return E('Парольдер сәйкес келмейді.');
+   if(has)return E('Бұл логин бос емес. Басқасын таңда.');
+   const salt=newSalt(),role=$('#aRole').value;
+   const hash=hashJs(p,salt),now=users(),first=!Object.keys(now).length;
+   now[login]={name,role,salt,hash,alg:'js'};ST.set('arealab_users',JSON.stringify(now));
+   /* the first account inherits progress saved before accounts existed */
+   if(first){const old=jget('arealab',null);if(old){old.role=role;old.nm=old.nm||name;ST.set('arealab:u:'+login,JSON.stringify(old));ST.del('arealab')}}
+  }else{if(!has||!await check(p,all[login]))return E('Логин немесе пароль қате.')}
+  remember(login,keep);enter(login)
+ }catch(e){E('Қате шықты. Қайта байқап көр.')}finally{btn.disabled=false}}
+function pwOpen(){$('#setBox').style.display='none';$('#pwForm').reset();$('#pwErr').textContent='';$('#pwBox').style.display='block'}
+async function pwSubmit(ev){ev.preventDefault();const all=users(),u=all[me],E=t=>$('#pwErr').textContent=t;if(!u)return;
+ if(!await check($('#pwOld').value,u))return E('Ескі пароль қате.');
+ if(!$('#pwNew').value)return E('Жаңа парольді жаз.');
+ u.hash=hashJs($('#pwNew').value,u.salt);u.alg='js';ST.set('arealab_users',JSON.stringify(all));$('#pwBox').style.display='none';toast('Пароль өзгертілді')}
+function authInit(){$('#tabIn').onclick=()=>setMode('in');$('#tabUp').onclick=()=>setMode('up');const wire=(f,b,h)=>{$(b).onclick=h;$(f).onsubmit=e=>e.preventDefault();$(f).onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();if(!$(b).disabled)h(e)}}};wire('#authForm','#aGo',authSubmit);wire('#pwForm','#pwGo',pwSubmit);$('#pwNo').onclick=()=>$('#pwBox').style.display='none';
+ $('#aShow').onchange=e=>$('#aPass').type=$('#aPass2').type=e.target.checked?'text':'password';
+ setMode(Object.keys(users()).length?'in':'up');let s=null;try{s=sessionStorage.getItem('arealab_session')}catch(e){}s=s||ST.get('arealab_session');
+ if(s&&Object.prototype.hasOwnProperty.call(users(),s))enter(s);else lock(true)}
+
+/* ---- Video lessons ---- */
+const VT={rect:'Тіктөртбұрыш',tri:'Үшбұрыш',par:'Параллелограмм',trap:'Трапеция',rho:'Ромб'};
+const VIDEOS=[
+ ['rect','csX036FX9wI','Тіктөртбұрыштың ауданы: қарапайым түсіндіру','А. Г. Альсейтов'],
+ ['rect','QFUihUM-XCY','Тіктөртбұрыштың ауданы. 8-сынып','МЕКТЕП OnLine'],
+ ['tri','O6iUIoQr1Rk','Үшбұрыштың ауданы. 8-сынып. Геометрия',''],
+ ['tri','qgwjeFOGeCo','ҰБТ: үшбұрыштың ауданын табу',''],
+ ['par','5cU3WSe4zrc','Параллелограмның ауданы. 8-сынып','МЕКТЕП OnLine'],
+ ['par','gf7WrxXUbEQ','Параллелограмм мен ромбтың ауданы. 32-сабақ','Ж. Е. Келесбаев'],
+ ['trap','sE5U1p5hMhY','Трапецияның ауданы. 8-сынып','МЕКТЕП OnLine'],
+ ['trap','V2ZXVHzs9jQ','Трапеция ауданы. 44-сабақ. 8-сынып','Ж. Келесбаев'],
+ ['rho','PZD-D4vet98','Ромб ауданының негізгі формулалары','Альсейтов ББО'],
+ ['rho','wNWPsd9N3B4','Параллелограмм мен ромбтың ауданы. 2-бөлім','Ж. Келесбаев']];
+let vTp='';
+const myVideos=()=>jget('arealab_videos',[]).filter(v=>Array.isArray(v)&&VT[v[0]]&&/^[\w-]{11}$/.test(v[1]));
+function ytId(s){s=s.trim();if(/^[\w-]{11}$/.test(s))return s;try{const u=new URL(s),h=u.hostname.replace(/^(www|m)\./,'');let id='';if(h==='youtu.be')id=u.pathname.slice(1);else if(h==='youtube.com'||h==='youtube-nocookie.com')id=u.searchParams.get('v')||(u.pathname.match(/^\/(?:embed|shorts|live)\/([\w-]+)/)||[])[1]||'';return /^[\w-]{11}$/.test(id)?id:null}catch(e){return null}}
+const yurl=id=>'https://www.youtube.com/watch?v='+id;
+function renderVideos(){const own=myVideos(),all=[...VIDEOS,...own],list=all.filter(v=>!vTp||v[0]===vTp),w=new Set(sc.vw||[]);
+ $('#vTopics').innerHTML=['',...Object.keys(VT)].map(k=>`<button data-vt="${k}" class="${vTp===k?'pri':''}">${k?VT[k]:'Барлығы'}</button>`).join('');
+ $('#vCount').textContent=`Көрілді деп белгіленгені: ${all.filter(v=>w.has(v[1])).length} / ${all.length}`;
+ $('#vList').innerHTML=list.map(v=>`<div class="card"><div class="vthumb"><img src="https://i.ytimg.com/vi/${v[1]}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><button data-play="${v[1]}" aria-label="Ойнату">▶</button></div><h3>${esc(v[2])}</h3><p class="mu">${VT[v[0]]}${v[3]?' · '+esc(v[3]):''}</p><div class="row"><a href="${yurl(v[1])}" target="_blank" rel="noopener">YouTube-та ашу</a></div><div class="row"><button data-seen="${v[1]}" class="${w.has(v[1])?'pri':''}">${w.has(v[1])?'✓ Көрдім':'Көрдім деп белгілеу'}</button><button data-train="${v[0]}">Жаттығу</button>${sc.role==='teacher'&&own.some(o=>o[1]===v[1])?`<button data-del="${v[1]}">Өшіру</button>`:''}</div></div>`).join('')||'<p class="mu">Бұл тақырыпта әзірге видео жоқ.</p>';
+ $('#vAdmin').innerHTML=sc.role==='teacher'?`<form class="card vform" id="vForm" novalidate><h3>Видео қосу (мұғалім)</h3><p class="mu">Қосылған видео осы құрылғыдағы аккаунттарға көрінеді.</p><label>YouTube сілтемесі<input id="vUrl"></label><label>Сабақ атауы<input id="vName" maxlength="120"></label><label>Тақырып<select id="vSel">${Object.keys(VT).map(k=>`<option value="${k}">${VT[k]}</option>`).join('')}</select></label><p class="err" id="vErr"></p><button type="button" class="pri" id="vGo">Қосу</button></form>`:'';
+ const f=$('#vForm');if(f){const add=()=>{const id=ytId($('#vUrl').value),n=$('#vName').value.trim();if(!id){$('#vErr').textContent='YouTube сілтемесі дұрыс емес.';return}if(!n){$('#vErr').textContent='Сабақ атауын жаз.';return}if([...VIDEOS,...myVideos()].some(v=>v[1]===id)){$('#vErr').textContent='Бұл видео тізімде бар.';return}const k=$('#vSel').value;ST.set('arealab_videos',JSON.stringify([...myVideos(),[k,id,n,'Мұғалім қосқан']]));vTp=k;renderVideos();toast('Видео қосылды')};$('#vGo').onclick=add;f.onsubmit=e=>e.preventDefault();f.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();add()}}}}
+$('#video').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.vt!==undefined){vTp=d.vt;renderVideos()}
+ else if(d.play){if(location.protocol==='file:'){window.open(yurl(d.play),'_blank','noopener');return}b.parentNode.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${d.play}?autoplay=1&rel=0" title="Видеосабақ" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`}
+ else if(d.seen){const w=new Set(sc.vw||[]);w.has(d.seen)?w.delete(d.seen):w.add(d.seen);save('vw',[...w]);const on=w.has(d.seen);b.className=on?'pri':'';b.textContent=on?'✓ Көрдім':'Көрдім деп белгілеу';const all=[...VIDEOS,...myVideos()];$('#vCount').textContent=`Көрілді деп белгіленгені: ${all.filter(v=>w.has(v[1])).length} / ${all.length}`}
+ else if(d.train){cfg.tp=d.train;go('prac')}
+ else if(d.del){ST.set('arealab_videos',JSON.stringify(myVideos().filter(v=>v[1]!==d.del)));renderVideos()}};
+AC2.video='#e11d48';GRP.video='video';
+$('#nav').querySelector("[data-t='prac']").insertAdjacentHTML('beforebegin',"<button data-t='video'>Видеосабақтар</button>");
+const showBase=show;
+show=function(t){showBase(t);if(t!=='video')$('#vList').innerHTML='';else renderVideos()};
+
+/* ---- Points ---- */
+const PTS={quiz:10,err:15,life:15,comp:25,play:10,match:20};
+const RANKS=[[0,'Бастаушы'],[200,'Зерттеуші'],[500,'Өлшеуші'],[1000,'Сәулетші'],[2000,'Аудан шебері'],[4000,'Геометрия аңызы']];
+const GOAL=100;
+const isStudent=()=>!!me&&sc.role!=='teacher';
+const day=(off=0)=>{const d=new Date(Date.now()-off*864e5);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const rankOf=x=>RANKS.filter(r=>x>=r[0]).pop()[1];
+const streak=(d=sc)=>d.last===day()||d.last===day(1)?d.days||0:0;
+function award(n,why){if(!isStudent()||n<=0)return;const t=day();
+ if(sc.last!==t){save('days',sc.last===day(1)?(sc.days||0)+1:1);save('last',t);save('today',0);save('bonus',0)}
+ save('today',(sc.today||0)+n);let add=n,m='+'+n+' ұпай: '+why;
+ if(sc.today>=GOAL&&!sc.bonus){save('bonus',1);add+=30;m+='. Күндік мақсат орындалды, +30 бонус!'}
+ const old=rankOf(sc.xp||0);save('xp',(sc.xp||0)+add);if(rankOf(sc.xp)!==old)m+=' Жаңа дәреже: '+rankOf(sc.xp)+'!';
+ push();setTimeout(()=>toast(m),50)}
+const WHY={quiz:'дұрыс жауап',err:'қатені таптың',life:'өмірлік есеп',comp:'күрделі фигура',play:'өлшем тапсырмасы',match:'сәйкестендіру'};
+const incBase=inc;inc=function(k){incBase(k);if(PTS[k])award(PTS[k],WHY[k])};
+const saveBase=save;save=function(k,v){const before=k==='seen'?(sc.seen||[]).length:0;saveBase(k,v);if(k==='seen'&&v.length>before)award(30*(v.length-before),'жаңа формуланы аштың')};
+const blitzEndBase=blitzEnd;blitzEnd=function(){const s=bz.s;blitzEndBase();if(s>0){award(s*2,'сайыс');bz.s=0}};
+function pointsCard(){const x=sc.xp||0,nx=RANKS.find(r=>r[0]>x),pv=RANKS.filter(r=>r[0]<=x).pop()[0],today=sc.last===day()?sc.today||0:0;
+ return `<div class="card"><div class="stats"><div><b>${x}</b><span>ұпай</span></div><div><b>${streak()}</b><span>күн қатарынан</span></div><div><b>${(sc.bd||[]).length}/${BD.length}</b><span>жетістік</span></div></div>
+ <p>Дәреже: <b>${rankOf(x)}</b>${nx?` · «${nx[1]}» дәрежесіне ${nx[0]-x} ұпай қалды`:''}</p><div class="bar"><i style="width:${nx?(x-pv)/(nx[0]-pv)*100:100}%"></i></div>
+ <p>Күндік мақсат: ${Math.min(today,GOAL)} / ${GOAL}${today>=GOAL?' ✓':''}</p><div class="bar"><i style="width:${Math.min(100,today/GOAL*100)}%"></i></div></div>`}
+const students=()=>Object.entries(users()).filter(([l,u])=>u.role==='student').map(([l,u])=>({login:l,name:u.name,d:l===me?sc:jget('arealab:u:'+l,{})}));
+function boardCard(){const r=students().sort((a,b)=>(b.d.xp||0)-(a.d.xp||0)).slice(0,10);
+ return `<div class="card tbl"><h3>Рейтинг (осы құрылғыдағы оқушылар)</h3><table><tr><th>#</th><th>Оқушы</th><th>Ұпай</th></tr>${r.map((s,i)=>`<tr><td>${['🥇','🥈','🥉'][i]||i+1}</td><td>${s.login===me?'<b>'+esc(s.name)+' (сен)</b>':esc(s.name)}</td><td>${s.d.xp||0}</td></tr>`).join('')}</table></div>`}
+
+/* ---- Teacher tasks ---- */
+let draft=[];
+const str=(x,n)=>typeof x==='string'&&x.trim().length>0&&x.length<=n;
+const okTask=t=>!!t&&/^[a-z0-9]{4,20}$/.test(t.id)&&str(t.title,200)&&Array.isArray(t.qs)&&t.qs.length>0&&t.qs.length<=100&&t.qs.every(q=>q&&str(q.q,2000)&&str(q.a,500)&&Array.isArray(q.w)&&q.w.length>0&&q.w.length<=3&&q.w.every(w=>str(w,500)));
+const tasks=()=>jget('arealab_tasks',[]).filter(okTask);
+const enc=t=>'AL1.'+btoa(Array.from(new TextEncoder().encode(JSON.stringify(t)),c=>String.fromCharCode(c)).join(''));
+const dec=s=>{try{s=s.replace(/\s/g,'');if(!s.startsWith('AL1.'))return null;const t=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.slice(4)),c=>c.charCodeAt(0))));return okTask(t)?t:null}catch(e){return null}};
+function renderBuild(){const keep=$('#bTitle')?$('#bTitle').value:'';
+ $('#buildBox').innerHTML=`<div class="card bform"><label>Тапсырма атауы<input id="bTitle" maxlength="200" placeholder="мысалы: 8А, үшбұрыш ауданы"></label><h3>Сұрақ қосу</h3><label>Сұрақ<textarea id="bQ" rows="2" maxlength="2000"></textarea></label><label>Дұрыс жауап<input id="bA" maxlength="500"></label><label>Қате жауап 1<input id="bW1" maxlength="500"></label><label>Қате жауап 2 (міндетті емес)<input id="bW2" maxlength="500"></label><label>Қате жауап 3 (міндетті емес)<input id="bW3" maxlength="500"></label><p class="err" id="bErr"></p><button class="pri" data-b="add">Сұрақты қосу</button></div>
+ <div class="card"><h3>Сұрақтар: ${draft.length}</h3>${draft.map((q,i)=>`<p>${i+1}. ${esc(q.q)} <span class="mu">(жауабы: ${esc(q.a)})</span> <button data-rm="${i}">Алып тастау</button></p>`).join('')}<button class="pri" data-b="save" ${draft.length?'':'disabled'}>Тапсырманы жариялау</button></div>
+ <h3>Жарияланған тапсырмалар</h3>${tasks().map(t=>`<div class="card"><b>${esc(t.title)}</b> · ${t.qs.length} сұрақ<div class="row"><button data-code="${t.id}">Тапсырма кодын көшіру</button><button data-tdel="${t.id}">Өшіру</button></div></div>`).join('')||'<p class="mu">Әзірге тапсырма жоқ.</p>'}<div class="card bform" id="codeBox" hidden><p class="mu">Осы кодты оқушыларға жібер. Олар «Тапсырмалар» бөліміне қояды.</p><textarea id="codeOut" rows="4" readonly></textarea></div>`;$('#bTitle').value=keep}
+$('#build').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.b==='add'){const q=$('#bQ').value.trim(),a=$('#bA').value.trim(),w=[1,2,3].map(i=>$('#bW'+i).value.trim()).filter(Boolean);if(!q||!a||!w.length){$('#bErr').textContent='Сұрақ, дұрыс жауап және кемінде бір қате жауап жаз.';return}if(w.includes(a)){$('#bErr').textContent='Қате жауап дұрыс жауаппен бірдей болмасын.';return}if(draft.length>=100)return;draft.push({q,a,w});renderBuild()}
+ else if(d.rm!==undefined){draft.splice(+d.rm,1);renderBuild()}
+ else if(d.b==='save'){const title=$('#bTitle').value.trim();if(!title){toast('Алдымен тапсырма атауын жаз');return}ST.set('arealab_tasks',JSON.stringify([{id:Date.now().toString(36),title,qs:draft},...tasks()]));draft=[];$('#bTitle').value='';renderBuild();toast('Тапсырма жарияланды')}
+ else if(d.code){const t=tasks().find(t=>t.id===d.code);$('#codeBox').hidden=false;const o=$('#codeOut');o.value=enc(t);o.select();try{navigator.clipboard.writeText(o.value).then(()=>toast('Код көшірілді'),()=>{})}catch(e){}}
+ else if(d.tdel){if(b.textContent!=='Иә, өшіру'){b.textContent='Иә, өшіру';return}ST.set('arealab_tasks',JSON.stringify(tasks().filter(t=>t.id!==d.tdel)));renderBuild()}};
+
+
+function renderTasks(){const done=sc.tk||{};
+ $('#tasksBox').innerHTML=`<p class="mu">Мұғалім берген тапсырмалар. Әр дұрыс жауап +20 ұпай. Әр сұраққа бір рет қана жауап беріледі.</p><div class="card bform"><label>Мұғалім жіберген тапсырма коды<textarea id="tCode" rows="2" placeholder="AL1..."></textarea></label><button class="pri" data-t="imp">Тапсырманы қосу</button><label style="display:block;margin-top:10px">Тест нұсқасының коды<input id="tSeed" placeholder="мысалы 7А-1"></label><button data-t="seed">Тестті ашу</button></div>`+
+ (tasks().map(t=>{const r=done[t.id]||{},n=Object.keys(r).length;return `<div class="card"><h3>${esc(t.title)}</h3><p class="mu">Жауап берілді: ${n} / ${t.qs.length} · дұрыс: ${Object.values(r).filter(x=>x.ok).length}</p>${t.qs.map((q,i)=>{const opts=[q.a,...q.w].map((o,j)=>[o,j]).sort((x,y)=>hs(t.id+i+x[0])-hs(t.id+i+y[0]));return `<p><b>${i+1}.</b> ${esc(q.q)}</p>${opts.map(([o,j])=>`<button class="opt${r[i]?(j===0?' ok':r[i].j===j?' no':''):''}" data-task="${t.id}" data-i="${i}" data-j="${j}" ${r[i]?'disabled style="opacity:1"':''}>${esc(o)}</button>`).join('')}`}).join('')}</div>`}).join('')||'<p class="mu">Әзірге тапсырма жоқ.</p>')}
+$('#tasks').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.t==='imp'){const t=dec($('#tCode').value);if(!t){toast('Код дұрыс емес');return}ST.set('arealab_tasks',JSON.stringify([t,...tasks().filter(x=>x.id!==t.id)]));renderTasks();toast('Тапсырма қосылды')}
+ else if(d.t==='seed'){const v=$('#tSeed').value.trim();if(!v){toast('Кодты жаз');return}cfg.seed=v;show('quiz')}
+ else if(d.task){const all={...(sc.tk||{})},r={...(all[d.task]||{})};if(r[d.i])return;const j=+d.j,ok=j===0;r[d.i]={j,ok};all[d.task]=r;save('tk',all);beep(ok);if(ok)award(20,'мұғалім тапсырмасы');const y=scrollY;renderTasks();scrollTo(0,y)}};
+
+function renderJournal(){const ss=students(),ts=tasks();
+ $('#journalBox').innerHTML=`<p class="mu">Тек осы құрылғыда тіркелген оқушылар көрінеді. Басқа құрылғыдағы оқушы «Менің нәтижем» бөлімінен нәтижесін көшіріп, саған жібереді.</p>`+(ss.length?`<div class="card tbl"><table><tr><th>Оқушы</th><th>Ұпай</th><th>Дұрыс жауап</th><th>Әлсіз тақырып</th>${ts.map(t=>`<th>${esc(t.title)}</th>`).join('')}</tr>${ss.map(s=>{let r=0,n=0,w='',lo=.6;Object.entries(s.d.tp||{}).forEach(([k,a])=>{r+=a[0];n+=a[1];if(a[1]>=2&&a[0]/a[1]<lo){lo=a[0]/a[1];w=k==='comp'?'Күрделі фигура':NM[k]||''}});return `<tr><td>${esc(s.name)}<br><span class="mu">${esc(s.login)}</span></td><td>${s.d.xp||0}</td><td>${n?r+' / '+n:'—'}</td><td>${w||'—'}</td>${ts.map(t=>{const a=Object.values((s.d.tk||{})[t.id]||{});return `<td>${a.length?a.filter(x=>x.ok).length+' / '+t.qs.length:'—'}</td>`}).join('')}</tr>`}).join('')}</table></div>`:'<div class="card"><p>Әзірге оқушы тіркелмеген.</p></div>')}
+
+/* ---- Two separate modes ---- */
+const NAVS={student:[['home','Басты бет'],['lab','Зертхана'],['video','Видеосабақтар'],['prac','Жаттығу'],['tasks','Тапсырмалар'],['game','Ойын'],['ai','AI көмекші'],['me','Менің нәтижем']],
+ teacher:[['home','Басты бет'],['tai','AI көмекші'],['build','Тапсырма құрастыру'],['journal','Оқушылар журналы'],['teach','Жұмыс парағы'],['video','Видеосабақтар'],['lab','Зертхана']]};
+const ALLOW={student:['home','lab','play','video','quiz','err','life','comp','match','tasks','blitz','ai','me'],teacher:['home','lab','play','video','build','journal','teach','tai']};
+const roleKey=()=>sc.role==='teacher'?'teacher':'student';
+['build','journal','tasks','tai'].forEach(k=>{GRP[k]=k});
+Object.assign(AC2,{build:'#6366f1',journal:'#0ea5a4',tasks:'#8b5cf6',tai:'#7c4d79',teach:'#b45f3c'});
+applyRole=function(){$('#nav').innerHTML=NAVS[roleKey()].map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('');$('#roleBtn').textContent='Режим: '+(sc.role==='teacher'?'Мұғалім':'Оқушы');muUI()};
+const studentHome=window.renderCards;
+window.renderCards=()=>{const h=$('#home');
+ if(sc.role!=='teacher'){studentHome();h.querySelector('.hero').insertAdjacentHTML('afterend',pointsCard());return}
+ const ss=students(),C=[['build','Тапсырма құрастыру','Өз сұрақтарыңды жазып, оқушыларға тапсырма бер.'],['journal','Оқушылар журналы','Ұпай, дұрыс жауап және әлсіз тақырыптар.'],['teach','Жұмыс парағы','Деңгей мен тақырып бойынша басып шығаратын парақ.'],['video','Видеосабақтар','Сабақ көрсет немесе жаңа видео қос.'],['lab','Зертхана','Сыныпқа формуланың қайдан шыққанын көрсет.']];
+ h.innerHTML=`<div class="card"><h1>Мұғалім кабинеті</h1><div class="stats"><div><b>${ss.length}</b><span>оқушы</span></div><div><b>${tasks().length}</b><span>тапсырма</span></div><div><b>${ss.reduce((a,s)=>a+(s.d.xp||0),0)}</b><span>жалпы ұпай</span></div></div></div><div class="grid">${C.map(c=>`<div class="card"><h3>${c[1]}</h3><p class="mu">${c[2]}</p><button class="pri" data-g="${c[0]}">Ашу</button></div>`).join('')}</div>`;
+ h.onclick=e=>{const b=e.target.closest('[data-g]');if(b)go(b.dataset.g)}};
+const renderMeBase=renderMe;renderMe=function(){renderMeBase();$('#meBox').insertAdjacentHTML('afterbegin',pointsCard()+boardCard())};
+const resBase=resText;resText=function(){return resBase()+' Ұпай: '+(sc.xp||0)+'.'};
+const rvBase=renderVideos;renderVideos=function(){rvBase();if(sc.role==='teacher')$('#vList').querySelectorAll('[data-seen],[data-train]').forEach(e=>e.remove());if(sc.role==='teacher')$('#vCount').textContent=''};
+$('#video').addEventListener('click',e=>{const b=e.target.closest('[data-seen]');if(b&&(sc.vw||[]).includes(b.dataset.seen)&&!(sc.vp||[]).includes(b.dataset.seen)){save('vp',[...(sc.vp||[]),b.dataset.seen]);award(5,'видеосабақ')}});
+const showMode=show;
+show=function(t){if(me&&!ALLOW[roleKey()].includes(t))t='home';showMode(t);if(t==='build')renderBuild();if(t==='journal')renderJournal();if(t==='tasks')renderTasks();if(t==='tai')drawT()};
+
+/* ---- Teacher home ---- */
+function classStats(){const ss=students(),T={};let ok=0,all=0;ss.forEach(s=>Object.entries(s.d.tp||{}).forEach(([k,a])=>{if(![...KS,'comp'].includes(k))return;T[k]=T[k]||[0,0];T[k][0]+=a[0];T[k][1]+=a[1];ok+=a[0];all+=a[1]}));
+ const rows=Object.entries(T).filter(([k,a])=>a[1]).map(([k,a])=>({k,name:k==='comp'?'Күрделі фигура':NM[k],p:Math.round(a[0]/a[1]*100),n:a[1]})).sort((a,b)=>a.p-b.p);
+ return{ss,rows,pct:all?Math.round(ok/all*100):null,weak:rows.find(r=>r.n>=2&&r.p<80&&r.k!=='comp')}}
+const TIPS=['Формуланы бірден айтпаңыз. Алдымен оқушылар фигураны қиып, қайта құрастырып көрсін.','Сабақты бір сұрақпен аяқтаңыз: «Бүгінгі формула қайдан шықты?»','Қате шешімді тақтаға шығарып, оны бүкіл сыныппен іздеңіз. Қате жасаушының атын атамаңыз.','Биіктік пен көлбеу қабырғаны шатастыру жиі кездеседі. Екеуін екі түрлі түспен сызыңыз.','Өмірлік мысал беріңіз: сыныптың еденіне неше шаршы метр жабын керек?'];
+const ART=`<svg viewBox="0 0 320 220" aria-hidden="true"><path d="M205 0V34" stroke="#fbf5ea" stroke-width="2"/><path d="M178 62Q205 18 232 62Z" fill="#e9b44c"/><circle cx="205" cy="67" r="6" fill="#fff3c4"/><rect x="34" y="32" width="96" height="70" rx="6" fill="#fbf5ea"/><path d="M48 88L82 46L116 88Z" fill="#b4573a"/><path d="M82 46V88" stroke="#fbf5ea" stroke-width="2" stroke-dasharray="4 4"/><rect x="18" y="166" width="284" height="12" rx="4" fill="#b98d62"/><path d="M44 178v34M276 178v34" stroke="#b98d62" stroke-width="8"/><rect x="52" y="148" width="86" height="18" rx="3" fill="#63405f"/><rect x="60" y="132" width="76" height="16" rx="3" fill="#d5e2d3"/><rect x="56" y="118" width="68" height="14" rx="3" fill="#b4573a"/><path d="M158 166L170 128H202L214 166Z" fill="#d6e3e8"/><path d="M241 140C214 132 216 100 238 106C232 80 262 74 262 108C284 90 300 124 262 140Z" fill="#7fa883"/><path d="M232 138H272L265 166H239Z" fill="#f3dbd0"/></svg>`;
+const ico=d=>`<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const TILES=[['build','Тапсырма құрастыру','Өз сұрақтарыңызды жазып, сыныпқа жіберіңіз.','#b4573a',1,'<path d="M8 32l3-9L27 7l6 6-16 16zM23 11l6 6"/>'],
+ ['tai','AI көмекші','Сабақ жоспары, дайын сұрақтар және сынып талдауы.','#63405f',1,'<path d="M20 6l3.5 10.5L34 20l-10.5 3.5L20 34l-3.5-10.5L6 20l10.5-3.5z"/>'],
+ ['journal','Оқушылар журналы','Нәтиже мен әлсіз тақырыптар.','#d5e2d3',0,'<path d="M10 6h22v28H10zM10 12H6M10 20H6M10 28H6M17 15h9M17 22h9"/>'],
+ ['teach','Жұмыс парағы','Басып шығаруға дайын нұсқалар.','#efe3c8',0,'<path d="M10 5h14l7 7v23H10zM23 5v8h8M15 22h11M15 28h11"/>'],
+ ['video','Видеосабақтар','Сабақ көрсетіңіз не видео қосыңыз.','#f3dbd0',0,'<path d="M5 10h30v20H5zM17 15l9 5-9 5z"/>'],
+ ['lab','Зертхана','Формуланың шығуын тақтада көрсетіңіз.','#d6e3e8',0,'<path d="M5 33L17 9l12 24zM24 16h12v17h-7"/>']];
+function teacherHome(){const h=$('#home'),{ss,rows,pct,weak}=classStats(),now=new Date(),hr=now.getHours();
+ const hi=hr<12?'Қайырлы таң':hr<18?'Қайырлы күн':'Қайырлы кеш',MN=['қаңтар','ақпан','наурыз','сәуір','мамыр','маусым','шілде','тамыз','қыркүйек','қазан','қараша','желтоқсан'],WD=['жексенбі','дүйсенбі','сейсенбі','сәрсенбі','бейсенбі','жұма','сенбі'];
+ h.innerHTML=`<div class="th"><div class="th-hero"><div><div class="th-date">${now.getDate()} ${MN[now.getMonth()]}, ${WD[now.getDay()]}</div><h1>${hi},<br>${esc(users()[me]?.name||'ұстаз')}!</h1><p>Бұл сіздің кабинетіңіз. Бүгінгі сабақты неден бастаймыз?</p><div class="row"><button data-g="build">Тапсырма жасау</button><button data-g="tai">AI көмекшіден сұрау</button></div></div>${ART}</div>
+ <div class="th-stats">${[[ss.length,'оқушы','#b4573a'],[tasks().length,'тапсырма','#e9b44c'],[pct===null?'—':pct+'%','дұрыс жауап','#5f8f76'],[VIDEOS.length+myVideos().length,'видеосабақ','#63405f']].map(s=>`<div><i style="background:${s[2]}"></i><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div>
+ <div class="th-bento">${TILES.map(t=>`<button class="th-tile${t[4]?' w':''}" style="--bg2:${t[3]};background:${t[3]}" data-g="${t[0]}">${ico(t[5])}<b>${t[1]}</b><span>${t[2]}</span></button>`).join('')}</div>
+ <div class="th-low"><div class="th-panel"><h3>Сынып назары</h3>${rows.length?rows.map(r=>`<p>${r.name}: ${r.p}% <span class="mu">(${r.n} жауап)</span></p><div class="bar"><i style="width:${r.p}%"></i></div>`).join('')+(weak?`<p>Қайталау керек тақырып: <b>${weak.name}</b></p><button class="th-act" data-weak="${weak.k}">Осы тақырыпқа сұрақ дайындау</button>`:''):'<p class="mu">Оқушылар жаттығу орындаған соң, қай тақырып қиын екені осы жерде көрінеді.</p>'}</div>
+ <div class="th-note"><h3>Бүгінгі кеңес</h3><p>${TIPS[Math.floor(Date.now()/864e5)%TIPS.length]}</p></div></div></div>`;
+ h.onclick=e=>{const b=e.target.closest('[data-g],[data-weak]');if(!b)return;if(b.dataset.weak){tTopic=b.dataset.weak;go('tai');tAsk('q')}else go(b.dataset.g)}}
+const homeBase=window.renderCards;
+window.renderCards=()=>sc.role==='teacher'?teacherHome():homeBase();
+const accentBase=accent;accent=function(t){accentBase(t);if(t==='home'&&sc.role==='teacher')document.documentElement.style.setProperty('--ac','#3f7565')};
+
+/* ---- Teacher AI helper ---- */
+let tchat=[],tTopic='rect',tBusy=false,tsm=null;
+const plain=s=>String(s).replace(/<[^>]*>/g,'').trim();
+function makeQs(k,n=5){const keep=rnd;rnd=Math.random;const out=[],used=new Set();for(let t=0;t<200&&out.length<n;t++){const x=G_cp(k),q=plain(x.q);if(used.has(q))continue;used.add(q);out.push({q,a:plain(x.o[x.c]),w:x.o.filter((_,i)=>i!==x.c).map(plain)})}rnd=keep;return out}
+const MIST={rect:'аудан мен периметрді шатастыру',tri:'2-ге бөлуді ұмыту',par:'биіктіктің орнына көлбеу қабырғаны алу',trap:'тек бір табанын алу немесе 2-ге бөлмеу',rho:'d₁ · d₂ көбейтіндісін 2-ге бөлмеу'};
+const TCH={q:'5 сұрақ құрастыр',plan:'Сабақ жоспары',err:'Жиі қателер',home:'Деңгейлік үй тапсырмасы',cls:'Сыныпты талдау'};
+function tReply(kind,k){const N=NM[k];
+ if(kind==='q'){const qs=makeQs(k);return{text:`${N}: ${qs.length} сұрақ\n\n`+qs.map((q,i)=>`${i+1}. ${q.q}\n   Жауабы: ${q.a}`).join('\n'),qs,title:N+': жаттығу'}}
+ if(kind==='plan')return{text:`Сабақ жоспарының үлгісі (45 минут)\nТақырып: ${GN[k]} ауданы\n\nМақсат: оқушы формуланың қайдан шығатынын түсіндіреді және есепте қолданады.\n\n1. Қызығушылықты ояту (5 мин): өмірден бір фигура көрсетіп, «ауданын қалай табамыз?» деп сұраңыз.\n2. Зерттеу (12 мин): «Зертхана» бөліміндегі «${N}» фигурасын тақтада көрсетіңіз. Оқушылар болжам айтсын.\n3. Қорытынды (5 мин): оқушылар формуланы өз сөзімен айтады: ${F[k]}.\n4. Жаттығу (15 мин): жұппен 4–5 есеп.\n5. Тексеру (5 мин): «${MIST[k]}» қатесі бар шешімді бірге табу.\n6. Рефлексия (3 мин): «Бүгін нені өзім түсіндіре аламын?»`};
+ if(kind==='err'){const q=makeQs(k,1)[0];return{text:`${N}: жиі кездесетін қате\n\n• Қате: ${MIST[k]}.\n• Қалай анықтауға болады: оқушыдан формуланың әр бөлігі нені білдіретінін сұраңыз.\n• Қалай түзетуге болады: «Зертханада» фигураны қайта құрастыртып, формуланы өзі шығартыңыз.\n\nТалқылауға есеп: ${q.q}\nДұрыс жауабы: ${q.a}`}}
+ if(kind==='home')return{text:`${N}: деңгейлік үй тапсырмасы\n\nА деңгейі (есептеу):\n${makeQs(k,2).map((q,i)=>`${i+1}) ${q.q} (жауабы: ${q.a})`).join('\n')}\n\nӘ деңгейі (өмірде қолдану): үйден осы пішінге ұқсас бір затты тауып, өлшеп, ауданын есепте.\n\nБ деңгейі (дәлелдеу): ${F[k]} формуласы неге дұрыс екенін суретпен түсіндір.\n\nЖауаптарды таратар алдында алып тастаңыз.`};
+ const c=classStats();if(!c.rows.length)return{text:'Талдауға дерек жоқ. Осы құрылғыда тіркелген оқушылар жаттығу орындағаннан кейін қайта сұраңыз.'};
+ return{text:`Сынып талдауы (осы құрылғыдағы ${c.ss.length} оқушы)\n\n`+c.rows.map(r=>`• ${r.name}: ${r.p}% дұрыс (${r.n} жауап)${r.n<5?', дерек аз':''}`).join('\n')+(c.weak?`\n\nҰсыныс: «${c.weak.name}» тақырыбын қайталаңыз. Тексеретін қате: ${MIST[c.weak.k]}.`:'\n\n80%-дан төмен фигура тақырыбы анықталмады.')}}
+function tIntent(t){if(/талда|сынып|нәтиже/i.test(t))return'cls';if(/жоспар/i.test(t))return'plan';if(/үй (тапсырма|жұмыс)|деңгейлік/i.test(t))return'home';if(/қате/i.test(t))return'err';if(/сұрақ|есеп|тест|тапсырма/i.test(t))return'q';return null}
+const tFind=t=>/параллелограм/i.test(t)?'par':/трапец/i.test(t)?'trap':/ромб/i.test(t)?'rho':/үшбұрыш/i.test(t)?'tri':/төртбұрыш/i.test(t)?'rect':null;
+function drawT(){$('#taiTopic').innerHTML=KS.map(k=>`<option value="${k}"${tTopic===k?' selected':''}>${NM[k]}</option>`).join('');
+ $('#taiMode').textContent=typeof claude==='undefined'?'Дайын үлгілер режимі: көмекші төмендегі бес тапсырманы орындайды. Еркін сұраққа жауап беретін нағыз AI бұл нұсқаға қосылмаған.':'Дайын батырмаларды басыңыз немесе еркін сұрақ жазыңыз. AI жауабын сабақта қолданар алдында тексеріңіз.';
+ $('#taiChips').innerHTML=Object.entries(TCH).map(([k,v])=>`<button data-k="${k}">${v}</button>`).join('');
+ $('#taiChat').innerHTML=tchat.map((m,i)=>`<div class="msg${m.u?' u':''}">${esc(m.text)}</div>${m.qs?`<button class="pri" data-add="${i}" ${m.added?'disabled':''}>${m.added?'✓ Қосылды':'Тапсырма құрастыруға қосу'}</button>`:''}`).join('')||'<p class="mu">Тақырыпты таңдап, батырманың бірін басыңыз.</p>'}
+function tAsk(kind){tchat.push({u:1,text:TCH[kind]+(kind==='cls'?'':': '+NM[tTopic])},tReply(kind,tTopic));drawT()}
+async function tSend(){const t=$('#taiIn').value.trim();if(!t||tBusy)return;$('#taiIn').value='';const k=tFind(t);if(k)tTopic=k;const kind=tIntent(t),who=me;
+ const m={text:'Ойланып жатырмын…'};tchat.push({u:1,text:t},m);drawT();tBusy=true;
+ const local=()=>kind?tReply(kind,tTopic):{text:'Бұл сұраққа жауап бере алмаймын. Мен мыналарды дайындай аламын: сұрақтар, сабақ жоспары, жиі қателер, деңгейлік үй тапсырмасы, сынып талдауы. Мысалы: «ромбтан сабақ жоспары».'};
+ let r=null;
+ try{if(typeof claude!=='undefined'){tsm=tsm||await claude.use('sample');if(tsm){const x=await tsm('Сен геометрия мұғалімінің көмекшісісің. Тек қазақ тілінде, қысқа әрі нақты жауап бер. Markdown қолданба.\n\nМұғалімнің сұрағы: '+t,{cache:false});r={text:x.text}}}}catch(e){}
+ tBusy=false;if(who!==me)return;Object.assign(m,r||local());drawT()}
+$('#tai').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k)tAsk(b.dataset.k);else if(b.id==='taiGo')tSend();else if(b.dataset.add!==undefined){const m=tchat[+b.dataset.add];if(!m||m.added)return;if(draft.length+m.qs.length>100){toast('Бір тапсырмада 100 сұрақтан артық болмайды');return}draft.push(...m.qs);m.added=1;show('build');if(!$('#bTitle').value)$('#bTitle').value=m.title}};
+$('#taiTopic').onchange=e=>tTopic=e.target.value;
+$('#taiForm').onsubmit=e=>e.preventDefault();$('#taiIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();tSend()}};
+
+/* ---- Daily motivation (student home) ---- */
+const MOT=[
+['Бүгінгі кішкентай қадам — ертеңгі үлкен жетістік.','Бір есептен баста.'],
+['Қате — жеңіліс емес, үйренудің бір баспалдағы.','Қатеңнің себебін тауып көр.'],
+['«Түсінбедім» деген сөзге «әзірге» деп қосып айт.','Әзірге түсінбедім. Бірақ түсінемін!'],
+['Жақсы сұрақ қою — білімнің басы.','Бүгін бір «неге?» деген сұрақ қой.'],
+['Формуланы өзің ашсаң, оны ұмыту қиын.','Зертханаға кіріп, бір фигураны зерттеп көр.'],
+['Өзіңді өзгемен емес, кешегі өзіңмен салыстыр.','Кешегіден бір нәрсе артық біл.'],
+['Қиын есеп — миыңның жаттығуы.','Асықпа, суретін салып көр.'],
+['Табандылық талантқа қанат бітіреді.','Бірінші рет шықпаса, тағы байқа.'],
+['Білекті бірді жығады, білімді мыңды жығады.','Халық мақалы'],
+['Әр үлкен фигура кішкентай бөліктерден құралады. Үлкен мақсат та сондай.','Тапсырманы бөліктерге бөл.'],
+['Асықпай ойлаған адам алысқа барады.','Есептің шартын екі рет оқы.'],
+['Досыңа түсіндіре алсаң, өзің де меңгергенің.','Бір формуланы біреуге түсіндіріп бер.'],
+['Бүгін қиын көрінген нәрсе ертең оңай болуы мүмкін.','Жаттығуды жалғастыр.'],
+['Көмек сұрау — әлсіздік емес, ақылдылық.','Түсінбесең, мұғаліміңнен сұра.'],
+['Сенің ойлау жолың да маңызды, тек жауап емес.','Шешу қадамдарыңды жазып отыр.'],
+['Аз болса да күнде оқы.','15 минут та пайдалы бастама.'],
+['Бастау — істің ең батыл бөлігі.','Қазір бірінші тапсырманы аш.'],
+['Білім — ешкім тартып ала алмайтын байлық.','Бүгін қорыңа жаңа білім қос.'],
+['Бір жол жабық болса, басқа тәсілмен шығарып көр.','Фигураны басқаша бөліп көр.'],
+['Тырысқаныңның өзі — мақтанарлық іс.','Еңбегіңді бағала.'],
+['Ойланған әр минутың бос кетпейді.','Жауапты көрмес бұрын өзің байқа.'],
+['Еңбек етсең ерінбей, тояды қарның тіленбей.','Халық мақалы'],
+['Зейін қойсаң, күрделінің ішінен қарапайымды табасың.','Телефондағы хабарламаларды уақытша өшір.'],
+['Өзіңе сен: сен үйрене аласың.','Бүгінгі мақсатыңды белгіле.'],
+['Тексерілген жауап — сенімді жауап.','Өлшем бірлігін тексеруді ұмытпа.'],
+['Қызығушылық бар жерде жаңалық бар.','Айналаңнан бес фигураны ізде.'],
+['Демалу да оқудың бір бөлігі.','Шаршасаң, аздап тыныс ал да, қайта орал.'],
+['Кеше шықпаған есеп бүгін шығуы мүмкін.','Қате кеткен тапсырмаға қайта орал.'],
+['Дәлелдей білген адам жаттаудан биік тұрады.','«Неге олай?» деген сұраққа жауап бер.'],
+['Шыдам мен еңбек — жетістіктің екі қанаты.','Соңына дейін жеткізіп көр.'],
+['Бүгінгі сен кешегі сенен бір қадам алда бола аласың.','Сол қадамды қазір жаса.']];
+const dayNo=(d=new Date())=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+const SUN=`<svg viewBox="0 0 100 100" aria-hidden="true"><g class="rays" stroke="#f08a24" stroke-width="5" stroke-linecap="round">${Array.from({length:12},(_,i)=>`<path d="M50 5V16" transform="rotate(${i*30} 50 50)"/>`).join('')}</g><circle cx="50" cy="50" r="25" fill="#ffb627"/><circle cx="42" cy="46" r="3" fill="#5a3310"/><circle cx="58" cy="46" r="3" fill="#5a3310"/><path d="M40 57Q50 67 60 57" fill="none" stroke="#5a3310" stroke-width="3.5" stroke-linecap="round"/></svg>`;
+function motCard(){const [q,tip]=MOT[dayNo()%MOT.length],name=users()[me]?.name||'';
+ return `<div class="mot">${SUN}<div class="txt"><small>Күн шуағы${name?' · '+esc(name):''}</small><blockquote>${q}</blockquote><p>${tip}</p></div></div>`}
+const motBase=window.renderCards;
+window.renderCards=()=>{motBase();if(isStudent())$('#home').insertAdjacentHTML('afterbegin',motCard())};
+/* refresh when the date changes while the page stays open */
+let motDay=dayNo();setInterval(()=>{if(dayNo()!==motDay){motDay=dayNo();if(isStudent()&&$('#home').classList.contains('on'))renderCards()}},60000);
+
+authInit();initCloud();$('#aiIn').onkeydown=e=>{if(e.key==='Enter')aiSend()};
+</script></body></html>
