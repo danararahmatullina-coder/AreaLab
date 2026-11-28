@@ -133,7 +133,7 @@ header .in{position:relative}#setBox{position:absolute;right:14px;top:46px;z-ind
 <section id="video"><h2>Видеосабақтар</h2><p class="mu">Тақырыпты таңда, сабақты көр, сосын сол тақырып бойынша жаттық.</p><div class="row" id="vTopics"></div><p class="mu" id="vCount"></p><div class="vgrid" id="vList"></div><div id="vAdmin"></div></section>
 <section id="build"><h2>Тапсырма құрастыру</h2><div id="buildBox"></div></section>
 <section id="tai"><h2>Мұғалімнің AI көмекшісі</h2><p class="mu" id="taiMode"></p><div class="row"><label class="mu">Тақырып <select id="taiTopic"></select></label></div><div class="row" id="taiChips"></div><div class="card"><div id="taiChat" aria-live="polite"></div><form class="row" id="taiForm"><input type="text" id="taiIn" style="flex:1;min-width:160px;width:auto" placeholder="Мысалы: трапециядан 5 сұрақ құрастыр"><button type="button" class="pri" id="taiGo">Жіберу</button></form></div></section>
-<section id="journal"><h2>Оқушылар журналы</h2><div id="journalBox"></div></section>
+<section id="journal"><h2>Оқушылар журналы</h2><div id="classBox"></div><div id="journalBox"></div></section>
 <section id="tasks"><h2>Тапсырмалар</h2><div id="tasksBox"></div></section>
 <section id="teach"><h2>Жұмыс парағы және нұсқалар</h2><div id="teachBox"></div></section>
 <section id="me"><h2>Менің нәтижем</h2><div id="meBox"></div></section>
@@ -144,12 +144,12 @@ header .in{position:relative}#setBox{position:absolute;right:14px;top:46px;z-ind
 <div class='up'><label>Аты-жөні (міндетті емес)<input id='aName' maxlength='60' autocomplete='name'></label></div>
 <label>Email (Gmail)<input id='aLogin' type='email' autocomplete='email' autocapitalize='none' spellcheck='false'></label>
 <label>Пароль<input type='password' id='aPass' autocomplete='current-password'></label>
-<div class='up'><label>Парольді қайтала<input type='password' id='aPass2' autocomplete='new-password'></label><label>Кім ретінде тіркелесің?<select id='aRole'><option value='student'>Оқушы</option><option value='teacher'>Мұғалім</option></select></label><p class='mu' style='font-size:13px'>Мұғалім рөлі сайт иесі растағаннан кейін ашылады. Бұған дейін оқушы ретінде кіресің.</p></div>
+<div class='up'><label>Парольді қайтала<input type='password' id='aPass2' autocomplete='new-password'></label><label>Кім ретінде тіркелесің?<select id='aRole'><option value='student'>Оқушы</option><option value='teacher'>Мұғалім</option></select></label><div id='aTeacherW'><label>Мұғаліміңді таңда<select id='aTeacher'><option value=''>— мұғалімді таңда —</option></select></label></div><p class='mu' style='font-size:13px'>Оқушы өз мұғаліміне сұраныс жібереді, мұғалім растағаннан кейін сайтқа кіресің. Мұғалім рөлін сайт иесі растайды.</p></div>
 <label class='chk'><input type='checkbox' id='aShow'>Парольді көрсету</label><label class='chk'><input type='checkbox' id='aKeep'>Мені есте сақта</label>
 <p class='err' id='aErr' role='alert'></p><button type='button' class='pri' id='aGo' style='width:100%'></button>
 <button type='button' id='aGoogle' style='width:100%;margin-top:8px'>Google (Gmail) арқылы кіру</button>
 <p style='margin:8px 0 0;text-align:center'><button type='button' id='aForgot' style='background:none;border:0;text-decoration:underline;cursor:pointer;font-size:13px'>Парольді ұмыттым</button></p>
-<p class='mu' style='font-size:13px'>Аккаунт пен нәтиже бұлтта сақталады: кез келген құрылғыдан сол email және парольмен кіре аласың.</p></form></div><div id="pr"></div>
+<p class='mu' style='font-size:13px'>Аккаунт пен нәтиже бұлтта сақталады: кез келген құрылғыдан сол email және парольмен кіре аласың.</p></form><div class='card' id='gateCard' hidden><h2>AreaLab</h2><div id='gateBody'></div></div></div><div id="pr"></div>
 <script>
 const $=s=>document.querySelector(s);
 let sc={},me=null;
@@ -765,7 +765,7 @@ $('#tasks').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=
  else if(d.task){const all={...(sc.tk||{})},r={...(all[d.task]||{})};if(r[d.i])return;const j=+d.j,ok=j===0;r[d.i]={j,ok};all[d.task]=r;save('tk',all);beep(ok);if(ok)award(20,'мұғалім тапсырмасы');const y=scrollY;renderTasks();scrollTo(0,y)}};
 
 function renderJournal(){const ss=students(),ts=tasks();
- $('#journalBox').innerHTML=`<p class="mu">Сайтқа тіркелген барлық оқушылардың нәтижесі осында автоматты түрде көрінеді.</p>`+(ss.length?`<div class="card tbl"><table><tr><th>Оқушы</th><th>Ұпай</th><th>Дұрыс жауап</th><th>Әлсіз тақырып</th>${ts.map(t=>`<th>${esc(t.title)}</th>`).join('')}</tr>${ss.map(s=>{let r=0,n=0,w='',lo=.6;Object.entries(s.d.tp||{}).forEach(([k,a])=>{r+=a[0];n+=a[1];if(a[1]>=2&&a[0]/a[1]<lo){lo=a[0]/a[1];w=k==='comp'?'Күрделі фигура':NM[k]||''}});return `<tr><td>${esc(s.name)}<br><span class="mu">${esc(s.em||'')}</span></td><td>${s.d.xp||0}</td><td>${n?r+' / '+n:'—'}</td><td>${w||'—'}</td>${ts.map(t=>{const a=Object.values((s.d.tk||{})[t.id]||{});return `<td>${a.length?a.filter(x=>x.ok).length+' / '+t.qs.length:'—'}</td>`}).join('')}</tr>`}).join('')}</table></div>`:'<div class="card"><p>Әзірге оқушы тіркелмеген.</p></div>')}
+ $('#journalBox').innerHTML=`<p class="mu">Сыныбыңдағы (өзің растаған) оқушылардың нәтижесі осында автоматты түрде көрінеді.</p>`+(ss.length?`<div class="card tbl"><table><tr><th>Оқушы</th><th>Ұпай</th><th>Дұрыс жауап</th><th>Әлсіз тақырып</th>${ts.map(t=>`<th>${esc(t.title)}</th>`).join('')}</tr>${ss.map(s=>{let r=0,n=0,w='',lo=.6;Object.entries(s.d.tp||{}).forEach(([k,a])=>{r+=a[0];n+=a[1];if(a[1]>=2&&a[0]/a[1]<lo){lo=a[0]/a[1];w=k==='comp'?'Күрделі фигура':NM[k]||''}});return `<tr><td>${esc(s.name)}<br><span class="mu">${esc(s.em||'')}</span></td><td>${s.d.xp||0}</td><td>${n?r+' / '+n:'—'}</td><td>${w||'—'}</td>${ts.map(t=>{const a=Object.values((s.d.tk||{})[t.id]||{});return `<td>${a.length?a.filter(x=>x.ok).length+' / '+t.qs.length:'—'}</td>`}).join('')}</tr>`}).join('')}</table></div>`:'<div class="card"><p>Сыныпта әзірге оқушы жоқ. Оқушы сені таңдап сұраныс жібергенде немесе өзің email арқылы қосқанда осында шығады.</p></div>')}
 
 /* ---- Two separate modes ---- */
 const NAVS={student:[['home','Басты бет'],['lab','Зертхана'],['video','Видеосабақтар'],['prac','Жаттығу'],['tasks','Тапсырмалар'],['game','Ойын'],['ai','AI көмекші'],['me','Менің нәтижем']],
@@ -891,42 +891,87 @@ initCloud();$('#aiIn').onkeydown=e=>{if(e.key==='Enter')aiSend()};
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script>
-/* ===== Бұлттағы аккаунттар (Firebase) =====
-   1) FIREBASE_CONFIG: Firebase Console → Project settings → Your apps → Web app
-   2) OWNER_EMAIL: сенің Gmail-ың (Google арқылы кірсең, автоматты түрде мұғалім/бас аккаунт болады)
-   3) EMAILJS: жаңа тіркелу туралы хат келуі үшін (emailjs.com). Бос қалса, хат жіберілмейді. */
+/* ===== Бұлттағы аккаунттар, мұғалім мен оқушы байланысы (Firebase) =====
+   FIREBASE_CONFIG: Firebase Console → Project settings → Your apps
+   OWNER_EMAIL: бас аккаунт (Google арқылы кірсе, автоматты түрде мұғалім/әкімші)
+   EMAILJS: жаңа тіркелу туралы хат үшін (emailjs.com), бос қалса хат жіберілмейді */
 const FIREBASE_CONFIG={apiKey:"AIzaSyAN3IPuhTC0m1bwstbnZfXTBHEz5cdlf-Q",authDomain:"arealab-68dd4.firebaseapp.com",projectId:"arealab-68dd4",storageBucket:"arealab-68dd4.firebasestorage.app",messagingSenderId:"514715666433",appId:"1:514715666433:web:1d7dee8a822e019a781800"};
 const OWNER_EMAIL="danararahmatullina@gmail.com";
 const EMAILJS={service:"",template:"",key:""};
-
 const fbReady=typeof firebase!=='undefined'&&!/PASTE_HERE/.test(FIREBASE_CONFIG.apiKey);
-let fbA=null,fbS=null,fbBusy=false,fbWant='student',cloudStu=[],taskIds=new Set();
+let fbA=null,fbS=null,fbBusy=false,fbWant='student',fbWantT='',fbProf=null,fbTeachers=[],cloudStu=[],taskIds=new Set(),fbReq=[],fbInv=[],fbTReq=[],fbPick=false,fbGateUnsub=null;
 const STset=ST.set.bind(ST);
 const FBERR={'auth/invalid-email':'Email дұрыс емес.','auth/email-already-in-use':'Бұл email тіркелген. «Кіру» бөліміне өт.','auth/weak-password':'Пароль кемінде 6 таңбадан тұрсын.','auth/wrong-password':'Email немесе пароль қате.','auth/invalid-credential':'Email немесе пароль қате.','auth/user-not-found':'Email немесе пароль қате.','auth/too-many-requests':'Әрекет тым көп. Біраздан кейін қайталап көр.','auth/network-request-failed':'Интернет байланысын тексер.','auth/popup-closed-by-user':'','auth/cancelled-popup-request':'','auth/popup-blocked':'Браузер терезені бөгеді. Рұқсат беріп, қайта бас.','auth/unauthorized-domain':'Бұл сайт мекенжайы Firebase-те рұқсат етілмеген (Authentication → Settings → Authorized domains).','auth/operation-not-allowed':'Firebase-те бұл кіру әдісі қосылмаған.'};
 const fbMsg=e=>FBERR[e&&e.code]??'Қате шықты. Қайта байқап көр.';
 const persist=keep=>fbA.setPersistence(keep?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION);
+const fbIsOwner=()=>{const u=fbA&&fbA.currentUser;return !!u&&u.emailVerified&&(u.email||'').toLowerCase()===OWNER_EMAIL.toLowerCase()};
 
 /* жаңа тіркелу туралы почтаға хат (EmailJS) */
 async function fbNotify(d){const c=EMAILJS;if(!c.service||!c.template||!c.key)return;
- try{await fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:c.service,template_id:c.template,user_id:c.key,template_params:{name:d.name,email:d.email,role:d.role,want_teacher:d.wantTeacher?'Иә, мұғалім болғысы келеді':'Жоқ',time:new Date().toLocaleString('kk-KZ')}})})}catch(e){}}
+ try{await fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:c.service,template_id:c.template,user_id:c.key,template_params:{to_email:OWNER_EMAIL,name:d.name,email:d.email,role:d.role,teacher:d.teacherName||'',want_teacher:d.wantTeacher?'Иә, мұғалім болғысы келеді':'Жоқ',time:new Date().toLocaleString('kk-KZ')}})})}catch(e){}}
+
+/* мұғалімдер тізімі (оқушы таңдау үшін) */
+function fbFillTeachers(){const s=$('#aTeacher');if(!s)return;const v=s.value;
+ s.innerHTML='<option value="">'+(fbTeachers.length?'— мұғалімді таңда —':'— әзірге мұғалім жоқ —')+'</option>'+fbTeachers.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');s.value=v}
+async function fbLoadTeachers(){if(!fbS)return;try{const q=await fbS.collection('teachers').get();fbTeachers=[];q.forEach(d=>fbTeachers.push({id:d.id,name:d.data().name||'Мұғалім'}));fbTeachers.sort((a,b)=>a.name.localeCompare(b.name));fbFillTeachers()}catch(e){}}
 
 /* пайдаланушы профилі (users/{uid}) */
-async function fbProfile(user,name,want){
+async function fbProfile(user,name,want,tid){
  const ref=fbS.doc('users/'+user.uid),s=await ref.get();if(s.exists)return s.data();
  const email=(user.email||'').toLowerCase(),owner=!!user.emailVerified&&email===OWNER_EMAIL.toLowerCase();
  const d={name:name||user.displayName||email.split('@')[0],email,role:owner?'teacher':'student',wantTeacher:want==='teacher'&&!owner,createdAt:firebase.firestore.FieldValue.serverTimestamp()};
- await ref.set(d);fbNotify(d);return d}
+ let inv=null;
+ if(d.role==='student'&&!d.wantTeacher){
+  try{const i=await fbS.doc('invites/'+email).get();if(i.exists)inv=i.data()}catch(e){}
+  if(inv){d.teacherId=inv.teacherId;d.teacherName=inv.teacherName||'';d.status='approved'}
+  else if(tid){const t=fbTeachers.find(x=>x.id===tid);d.teacherId=tid;d.teacherName=t?t.name:'';d.status='pending'}}
+ await ref.set(d);
+ if(inv)fbS.doc('invites/'+email).delete().catch(()=>{});
+ fbNotify(d);return d}
 
 async function fbEnter(user){
- let d;try{d=await fbProfile(user,'',fbWant)}catch(e){fbA.signOut();$('#aErr').textContent='Профиль оқылмады. Firestore Rules дұрыс қойылғанын тексер.';return}
+ let d;try{d=await fbProfile(user,'',fbWant,fbWantT)}catch(e){fbA.signOut();$('#aErr').textContent='Профиль оқылмады. Firestore Rules дұрыс қойылғанын тексер.';return}
+ fbProf=Object.assign({id:user.uid},d);
  const all=users();all[user.uid]={name:d.name,role:d.role,email:d.email};STset('arealab_users',JSON.stringify(all));
- enter(user.uid);
- if(d.wantTeacher&&d.role!=='teacher')setTimeout(()=>toast('Мұғалім рөлі сайт иесі растағаннан кейін ашылады. Әзірге оқушы ретінде кірдің.'),400)}
+ if(d.role==='teacher'){fbGateStop();fbS.doc('teachers/'+user.uid).set({name:d.name},{merge:true}).catch(()=>{});enter(user.uid);return}
+ if(d.wantTeacher){fbGate();return}
+ if(d.status==='approved'){fbGateStop();enter(user.uid);return}
+ try{const i=await fbS.doc('invites/'+(d.email||'')).get();
+  if(i.exists){const v=i.data();await fbS.doc('users/'+user.uid).update({status:'approved',teacherId:v.teacherId,teacherName:v.teacherName||''});
+   fbS.doc('invites/'+d.email).delete().catch(()=>{});fbProf=Object.assign(fbProf,{status:'approved',teacherId:v.teacherId,teacherName:v.teacherName||''});fbGateStop();enter(user.uid);return}}catch(e){}
+ fbGate()}
+
+/* растауды күту / мұғалім таңдау беті */
+function fbGateStop(){if(fbGateUnsub){fbGateUnsub();fbGateUnsub=null}}
+function fbGate(){lock(true);$('#authForm').hidden=true;$('#gateCard').hidden=false;fbGateStop();fbGateRender();
+ fbLoadTeachers().then(()=>{if(!$('#gateCard').hidden)fbGateRender()});
+ fbGateUnsub=fbS.doc('users/'+fbProf.id).onSnapshot(s=>{if(!s.exists)return;const d=s.data();fbProf=Object.assign({id:fbProf.id},d);
+  if(d.role==='teacher'||d.status==='approved'){fbGateStop();if(fbA.currentUser)fbEnter(fbA.currentUser);return}
+  fbGateRender()},()=>{})}
+function fbGateRender(){const b=$('#gateBody'),d=fbProf||{};if(!b)return;
+ const out="<button type='button' id='gOut' style='width:100%;margin-top:8px'>Шығу</button>";
+ if(d.wantTeacher&&d.role!=='teacher'){
+  b.innerHTML="<h3>Мұғалім рөлін растау күтілуде</h3><p class='mu'>Сұранысың сайт иесіне жіберілді. Растағаннан кейін бұл бет автоматты түрде ашылады.</p><button type='button' id='gStu' style='width:100%'>Оқушы ретінде кіремін</button>"+out}
+ else if(d.teacherId&&d.status==='pending'&&!fbPick){
+  b.innerHTML="<h3>Растау күтілуде</h3><p class='mu'>«"+esc(d.teacherName||'')+"» мұғалімге сұраныс жіберілді. Мұғалім рұқсат бергенде сайтқа автоматты түрде кіресің.</p><button type='button' id='gChange' style='width:100%'>Басқа мұғалімді таңдау</button>"+out}
+ else{
+  const opts='<option value="">— мұғалімді таңда —</option>'+fbTeachers.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
+  b.innerHTML="<h3>Мұғаліміңді таңда</h3>"+(d.status==='rejected'&&!fbPick?"<p class='err'>Мұғалім сұранысты қабылдамады. Басқа мұғалімді таңдап көр.</p>":"")+(fbTeachers.length?"<label>Мұғалім<select id='gT'>"+opts+"</select></label>":"<p class='mu'>Әзірге тіркелген мұғалім жоқ.</p>")+"<p class='err' id='gErr'></p>"+(fbTeachers.length?"<button type='button' class='pri' id='gSend' style='width:100%'>Сұраныс жіберу</button>":"")+out}
+ const g=s=>b.querySelector(s);
+ g('#gOut').onclick=()=>fbA.signOut();
+ if(g('#gStu'))g('#gStu').onclick=()=>fbS.doc('users/'+d.id).update({wantTeacher:false}).catch(()=>{});
+ if(g('#gChange'))g('#gChange').onclick=()=>{fbPick=true;fbGateRender()};
+ if(g('#gSend'))g('#gSend').onclick=async()=>{const id=g('#gT').value;if(!id){g('#gErr').textContent='Мұғалімді таңда.';return}
+  const x=fbTeachers.find(z=>z.id===id);
+  try{await fbS.doc('users/'+d.id).update({teacherId:id,teacherName:x?x.name:'',status:'pending'});fbPick=false;fbProf=Object.assign(fbProf,{teacherId:id,teacherName:x?x.name:'',status:'pending'});fbGateRender()}
+  catch(e){g('#gErr').textContent='Жіберілмеді. Қайта байқап көр.'}}}
 
 enter=function(id){const u=users()[id];if(!u)return;resetState();me=id;sc=jget(dataKey(),{});sc.nm=sc.nm||u.name;sc.role=u.role;seen=new Set(sc.seen||[]);STset(dataKey(),JSON.stringify(sc));
- $('#who').textContent=u.name+(u.email?' ('+u.email+')':'');$('#authForm').reset();lock(false);applyRole();renderLab();show('home');fbLoad()};
+ $('#who').textContent=u.name+(u.email?' ('+u.email+')':'');$('#authForm').reset();$('#gateCard').hidden=true;$('#authForm').hidden=false;lock(false);applyRole();renderLab();show('home');fbLoad()};
 
-function fbCleanup(){if(me!==null){resetState();me=null;sc={};seen=new Set();cloudStu=[];show('home')}$('#who').textContent='';$('#authForm').reset();$('#aPass').type=$('#aPass2').type='password';setMode('in');lock(true)}
+function fbCleanup(){fbGateStop();fbProf=null;fbPick=false;fbReq=[];fbInv=[];fbTReq=[];
+ if(me!==null){resetState();me=null;sc={};seen=new Set();cloudStu=[];show('home')}
+ $('#who').textContent='';$('#authForm').reset();$('#aPass').type=$('#aPass2').type='password';$('#authForm').hidden=false;$('#gateCard').hidden=true;setMode('in');lock(true)}
 logout=function(){$('#setBox').style.display='none';if(fbA)fbA.signOut();else fbCleanup()};
 
 /* прогресті бұлтқа жазу / қалпына келтіру */
@@ -934,31 +979,72 @@ const FBKEYS=['xp','spent','city','tk','vw','vp','days','last','today','bonus','
 push=function(now){if(!fbS||!me)return;const u=me;clearTimeout(ptm);ptm=setTimeout(()=>{if(u!==me)return;try{let n=0;Object.values(sc.tp||{}).forEach(a=>n+=a[1]);
   const rec={n,at:Date.now()};FBKEYS.forEach(k=>{if(sc[k]!==undefined)rec[k]=sc[k]});rec.nm=sc.nm||'';
   fbS.doc('progress/'+u).set(rec).catch(()=>{});
-  if(sc.role!=='teacher')fbS.doc('board/'+u).set({name:sc.nm||'',xp:sc.xp||0}).catch(()=>{})}catch(e){}},now?0:1500)};
+  const tid=fbProf&&fbProf.teacherId;
+  if(sc.role!=='teacher'&&tid)fbS.doc('classes/'+tid+'/board/'+u).set({name:sc.nm||'',xp:sc.xp||0}).catch(()=>{})}catch(e){}},now?0:1500)};
 restoreMe=async function(){const u=me;if(!u||!fbS)return;try{const s=await fbS.doc('progress/'+u).get();if(!s.exists||u!==me)return;const c=s.data();let n=0;Object.values(sc.tp||{}).forEach(a=>n+=a[1]);
   if((c.n||0)>n){FBKEYS.forEach(k=>{if(c[k]!==undefined&&c[k]!=='')sc[k]=c[k]});seen=new Set(sc.seen||[]);STset(dataKey(),JSON.stringify(sc))}}catch(e){}};
 const saveCloudBase=save;save=function(k,v){saveCloudBase(k,v);push()};
 
-/* мұғалім тапсырмалары (tasks) */
-async function fbTasks(){if(!fbS)return;try{const q=await fbS.collection('tasks').get(),l=[];taskIds=new Set();
+/* мұғалімнің тапсырмалары: classes/{мұғалім}/tasks */
+const fbTid=()=>sc.role==='teacher'?me:(fbProf&&fbProf.teacherId);
+async function fbTasks(){if(!fbS)return;const tid=fbTid();if(!tid){STset('arealab_tasks','[]');return}
+ try{const q=await fbS.collection('classes/'+tid+'/tasks').get(),l=[];taskIds=new Set();
   q.forEach(d=>{const x=d.data();taskIds.add(d.id);l.push({id:x.id,title:x.title,qs:x.qs,at:x.at||0})});l.sort((a,b)=>b.at-a.at);
   if(!l.length&&sc.role==='teacher'){const loc=tasks();if(loc.length){fbSyncTasks(loc);return}}
   STset('arealab_tasks',JSON.stringify(l))}catch(e){}}
-function fbSyncTasks(list){if(!fbS)return;try{const keep=new Set(list.map(x=>x.id)),b=fbS.batch();
-  list.forEach(x=>b.set(fbS.doc('tasks/'+x.id),{id:x.id,title:x.title,qs:x.qs,at:x.at||parseInt(x.id,36)||Date.now(),by:me}));
-  taskIds.forEach(id=>{if(!keep.has(id))b.delete(fbS.doc('tasks/'+id))});
+function fbSyncTasks(list){if(!fbS||!me)return;try{const keep=new Set(list.map(x=>x.id)),b=fbS.batch(),base='classes/'+me+'/tasks/';
+  list.forEach(x=>b.set(fbS.doc(base+x.id),{id:x.id,title:x.title,qs:x.qs,at:x.at||parseInt(x.id,36)||Date.now(),by:me}));
+  taskIds.forEach(id=>{if(!keep.has(id))b.delete(fbS.doc(base+id))});
   b.commit().then(()=>{taskIds=keep}).catch(()=>toast('Тапсырма бұлтқа сақталмады'))}catch(e){}}
 ST.set=function(k,v){STset(k,v);if(k==='arealab_tasks'&&me&&sc.role==='teacher'){try{fbSyncTasks(JSON.parse(v).filter(okTask))}catch(e){}}};
 
-/* оқушылар тізімі: мұғалімге толық журнал, оқушыға рейтинг */
+/* оқушылар: мұғалімге өз сыныбы, оқушыға сыныптастар рейтингі */
 async function fbStudents(){if(!fbS||!me)return;try{
- if(sc.role==='teacher'){const[u,p]=await Promise.all([fbS.collection('users').where('role','==','student').get(),fbS.collection('progress').get()]);
-  const pm={};p.forEach(d=>pm[d.id]=d.data());cloudStu=[];u.forEach(d=>{const x=d.data();cloudStu.push({id:d.id,name:x.name,email:x.email,d:pm[d.id]||{}})})}
- else{const b=await fbS.collection('board').get();cloudStu=[];b.forEach(d=>cloudStu.push({id:d.id,name:d.data().name||'',email:'',d:{xp:d.data().xp||0}}))}}catch(e){cloudStu=[]}}
-const rjOrig=renderJournal;renderJournal=function(){rjOrig();fbStudents().then(()=>{if($('#journal').classList.contains('on'))rjOrig()})};
+ if(sc.role==='teacher'){
+  const u=await fbS.collection('users').where('teacherId','==',me).get(),all=[];
+  u.forEach(d=>all.push(Object.assign({id:d.id},d.data())));
+  fbReq=all.filter(x=>x.status==='pending');
+  const ap=all.filter(x=>x.status==='approved');
+  const pr=await Promise.all(ap.map(x=>fbS.doc('progress/'+x.id).get().catch(()=>null)));
+  cloudStu=ap.map((x,i)=>({id:x.id,name:x.name,email:x.email,d:(pr[i]&&pr[i].exists)?pr[i].data():{}}));
+  const iv=await fbS.collection('invites').where('teacherId','==',me).get();fbInv=[];iv.forEach(d=>fbInv.push(d.data()));
+  fbTReq=[];if(fbIsOwner()){const r=await fbS.collection('users').where('wantTeacher','==',true).get();r.forEach(d=>{const x=d.data();if(x.role!=='teacher')fbTReq.push(Object.assign({id:d.id},x))})}}
+ else{const tid=fbProf&&fbProf.teacherId;if(!tid){cloudStu=[];return}
+  const b=await fbS.collection('classes/'+tid+'/board').get();cloudStu=[];b.forEach(d=>cloudStu.push({id:d.id,name:d.data().name||'',email:'',d:{xp:d.data().xp||0}}));
+  if(!cloudStu.some(x=>x.id===me))cloudStu.push({id:me,name:sc.nm||'',email:'',d:{xp:sc.xp||0}})}
+}catch(e){cloudStu=[]}}
 
-async function fbLoad(){const m=me;if(!m)return;await restoreMe();await fbTasks();await fbStudents();if(me!==m)return;
- const cur=document.querySelector('section.on');if(!cur||cur.id==='home')show('home')}
+/* «Менің сыныбым» панелі (журналдың үстінде) */
+function fbClassUI(){const box=$('#classBox');if(!box)return;if(sc.role!=='teacher'){box.innerHTML='';return}
+ let h='';
+ if(fbIsOwner()&&fbTReq.length)h+=`<div class="card"><h3>Мұғалім рөліне сұраныстар (${fbTReq.length})</h3>`+fbTReq.map(r=>`<p><b>${esc(r.name)}</b> <span class="mu">${esc(r.email)}</span><br><button class="pri" data-ta="${esc(r.id)}">Растау</button> <button data-td="${esc(r.id)}">Қабылдамау</button></p>`).join('')+`</div>`;
+ h+=`<div class="card"><h3>Менің сыныбым</h3>`;
+ if(fbReq.length)h+=`<p><b>Қосылуға сұраныстар (${fbReq.length})</b></p>`+fbReq.map(r=>`<p>${esc(r.name)} <span class="mu">${esc(r.email)}</span><br><button class="pri" data-sa="${esc(r.id)}">Қабылдау</button> <button data-sd="${esc(r.id)}">Қабылдамау</button></p>`).join('');
+ h+=`<p><b>Оқушыны email арқылы қосу</b></p><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="invEm" type="email" placeholder="oqushy@gmail.com" style="flex:1;min-width:180px;font:inherit;padding:9px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)"><button class="pri" id="invGo">Қосу</button></div><p class="err" id="invErr"></p>`;
+ if(fbInv.length)h+=`<p class="mu">Шақырулар (оқушы осы email-мен кіргенде автоматты қосылады):</p>`+fbInv.map(i=>`<p>${esc(i.email)} <button data-ir="${esc(i.email)}">Жою</button></p>`).join('');
+ if(cloudStu.length)h+=`<details><summary>Сыныптағы оқушылар (${cloudStu.length})</summary>`+cloudStu.map(s=>`<p>${esc(s.name)} <span class="mu">${esc(s.email||'')}</span> <button data-sr="${esc(s.id)}">Шығару</button></p>`).join('')+`</details>`;
+ h+=`<p class="mu">Оқушылар тіркелгенде сені мұғалім ретінде таңдайды, ал сен растайсың.</p></div>`;
+ box.innerHTML=h}
+function fbClassBind(){const box=$('#classBox');if(!box)return;box.onclick=async e=>{const b=e.target.closest('button');if(!b||!fbS)return;const ds=b.dataset;b.disabled=true;
+ try{
+  if(ds.sa)await fbS.doc('users/'+ds.sa).update({status:'approved'});
+  else if(ds.sd||ds.sr)await fbS.doc('users/'+(ds.sd||ds.sr)).update({status:'rejected'});
+  else if(ds.ta){await fbS.doc('users/'+ds.ta).update({role:'teacher',wantTeacher:false});const r=fbTReq.find(x=>x.id===ds.ta);await fbS.doc('teachers/'+ds.ta).set({name:r?r.name:'Мұғалім'},{merge:true});toast('Мұғалім рөлі расталды')}
+  else if(ds.td)await fbS.doc('users/'+ds.td).update({wantTeacher:false});
+  else if(ds.ir)await fbS.doc('invites/'+ds.ir).delete();
+  else if(b.id==='invGo'){const em=($('#invEm').value||'').trim().toLowerCase();
+   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('#invErr').textContent='Email дұрыс емес.';b.disabled=false;return}
+   await fbS.doc('invites/'+em).set({teacherId:me,teacherName:sc.nm||(fbProf&&fbProf.name)||'',email:em,at:Date.now()});toast('Шақыру сақталды')}
+  else{b.disabled=false;return}
+  await fbStudents();fbClassUI();rjOrig()}
+ catch(err){toast('Орындалмады. Қайта байқап көр.');b.disabled=false}}}
+const rjOrig=renderJournal;
+renderJournal=function(){rjOrig();fbClassUI();fbStudents().then(()=>{if($('#journal').classList.contains('on')){rjOrig();fbClassUI()}})};
+
+async function fbLoad(){const m=me;if(!m)return;await restoreMe();await fbTasks();await fbStudents();if(me!==m)return;fbClassUI();
+ const cur=document.querySelector('section.on');if(!cur||cur.id==='home')show('home');
+ if(sc.role==='teacher'){const a=[];if(fbReq.length)a.push(fbReq.length+' оқушы сыныбыңа қосылуға сұраныс жіберді');if(fbIsOwner()&&fbTReq.length)a.push(fbTReq.length+' адам мұғалім болуды сұрады');
+  if(a.length)setTimeout(()=>toast(a.join('. ')+' (Оқушылар журналы)'),600)}}
 
 /* форма әрекеттері */
 async function fbSubmit(){const E=t=>$('#aErr').textContent=t,btn=$('#aGo');E('');
@@ -967,14 +1053,17 @@ async function fbSubmit(){const E=t=>$('#aErr').textContent=t,btn=$('#aGo');E(''
  if(!email)return E('Email жаз.');if(!p)return E('Парольді енгіз.');btn.disabled=true;
  try{await persist(keep);
   if(authMode==='up'){if(p!==$('#aPass2').value)return E('Парольдер сәйкес келмейді.');
-   const name=$('#aName').value.trim();fbWant=$('#aRole').value;fbBusy=true;
-   const c=await fbA.createUserWithEmailAndPassword(email,p);
+   const name=$('#aName').value.trim();fbWant=$('#aRole').value;fbWantT=fbWant==='student'?$('#aTeacher').value:'';
+   if(fbWant==='student'&&fbTeachers.length&&!fbWantT)return E('Мұғаліміңді таңда.');
+   fbBusy=true;const c=await fbA.createUserWithEmailAndPassword(email,p);
    try{await c.user.updateProfile({displayName:name||email.split('@')[0]})}catch(e){}
-   await fbProfile(c.user,name,fbWant);fbBusy=false;await fbEnter(c.user)}
-  else{fbWant='student';await fbA.signInWithEmailAndPassword(email,p)}
+   await fbProfile(c.user,name,fbWant,fbWantT);fbBusy=false;await fbEnter(c.user)}
+  else{fbWant='student';fbWantT='';await fbA.signInWithEmailAndPassword(email,p)}
  }catch(e){fbBusy=false;E(fbMsg(e))}finally{btn.disabled=false}}
 async function fbGoogle(){const E=t=>$('#aErr').textContent=t;E('');if(!fbA)return E('Сайт әлі бапталмаған: кодтағы FIREBASE_CONFIG толтырылуы керек.');
- fbWant=authMode==='up'?$('#aRole').value:'student';
+ if(authMode==='up'){fbWant=$('#aRole').value;fbWantT=fbWant==='student'?$('#aTeacher').value:'';
+  if(fbWant==='student'&&fbTeachers.length&&!fbWantT)return E('Мұғаліміңді таңда.')}
+ else{fbWant='student';fbWantT=''}
  try{await persist($('#aKeep').checked);await fbA.signInWithPopup(new firebase.auth.GoogleAuthProvider())}catch(e){E(fbMsg(e))}}
 async function fbForgot(){const E=t=>$('#aErr').textContent=t;E('');if(!fbA)return;const email=$('#aLogin').value.trim();if(!email)return E('Алдымен email-ды жаз, сосын осы сілтемені бас.');
  try{await fbA.sendPasswordResetEmail(email);E('Парольді қалпына келтіру хаты жіберілді. Почтаңды тексер (Спам бөлімін де).')}catch(e){E(fbMsg(e))}}
@@ -990,9 +1079,12 @@ function fbInit(){
  wire('#authForm','#aGo',fbSubmit);wire('#pwForm','#pwGo',pwSubmit);$('#pwNo').onclick=()=>$('#pwBox').style.display='none';
  $('#aShow').onchange=e=>$('#aPass').type=$('#aPass2').type=e.target.checked?'text':'password';
  $('#aGoogle').onclick=fbGoogle;$('#aForgot').onclick=fbForgot;
+ $('#aRole').onchange=()=>{$('#aTeacherW').hidden=$('#aRole').value==='teacher'};
+ fbClassBind();
  setMode('in');lock(true);
  if(!fbReady){$('#aErr').textContent=typeof firebase==='undefined'?'Firebase жүктелмеді. Сайтты өзінің нақты сілтемесінен аш (GitHub Pages), Claude-тағы алдын ала көрудің ішінде жұмыс істемейді.':'Сайт әлі бапталмаған: кодтағы FIREBASE_CONFIG толтырылуы керек.';return}
  firebase.initializeApp(FIREBASE_CONFIG);fbA=firebase.auth();fbS=firebase.firestore();
+ fbLoadTeachers();
  fbA.onAuthStateChanged(async u=>{if(u){if(fbBusy||me===u.uid)return;await fbEnter(u)}else fbCleanup()})}
 fbInit();
 </script>
