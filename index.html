@@ -683,16 +683,11 @@ function authInit(){$('#tabIn').onclick=()=>setMode('in');$('#tabUp').onclick=()
 /* ---- Video lessons ---- */
 const VT={rect:'Тіктөртбұрыш',tri:'Үшбұрыш',par:'Параллелограмм',trap:'Трапеция',rho:'Ромб'};
 const VIDEOS=[
- ['rect','csX036FX9wI','Тіктөртбұрыштың ауданы: қарапайым түсіндіру','А. Г. Альсейтов'],
- ['rect','QFUihUM-XCY','Тіктөртбұрыштың ауданы. 8-сынып','МЕКТЕП OnLine'],
- ['tri','O6iUIoQr1Rk','Үшбұрыштың ауданы. 8-сынып. Геометрия',''],
- ['tri','qgwjeFOGeCo','ҰБТ: үшбұрыштың ауданын табу',''],
- ['par','5cU3WSe4zrc','Параллелограмның ауданы. 8-сынып','МЕКТЕП OnLine'],
- ['par','gf7WrxXUbEQ','Параллелограмм мен ромбтың ауданы. 32-сабақ','Ж. Е. Келесбаев'],
- ['trap','sE5U1p5hMhY','Трапецияның ауданы. 8-сынып','МЕКТЕП OnLine'],
- ['trap','V2ZXVHzs9jQ','Трапеция ауданы. 44-сабақ. 8-сынып','Ж. Келесбаев'],
- ['rho','PZD-D4vet98','Ромб ауданының негізгі формулалары','Альсейтов ББО'],
- ['rho','wNWPsd9N3B4','Параллелограмм мен ромбтың ауданы. 2-бөлім','Ж. Келесбаев']];
+ ['rect','0FlxzXw2p4A','Видеосабақ 1',''],
+ ['tri','76ENU62Ecgc','Видеосабақ 2',''],
+ ['par','p3ELL-maNcw','Видеосабақ 3',''],
+ ['trap','9JFw26cUkRE','Видеосабақ 4',''],
+ ['rho','yJLehbfffK4','Видеосабақ 5','']];
 let vTp='';
 const myVideos=()=>jget('arealab_videos',[]).filter(v=>Array.isArray(v)&&VT[v[0]]&&/^[\w-]{11}$/.test(v[1]));
 function ytId(s){s=s.trim();if(/^[\w-]{11}$/.test(s))return s;try{const u=new URL(s),h=u.hostname.replace(/^(www|m)\./,'');let id='';if(h==='youtu.be')id=u.pathname.slice(1);else if(h==='youtube.com'||h==='youtube-nocookie.com')id=u.searchParams.get('v')||(u.pathname.match(/^\/(?:embed|shorts|live)\/([\w-]+)/)||[])[1]||'';return /^[\w-]{11}$/.test(id)?id:null}catch(e){return null}}
