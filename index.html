@@ -378,10 +378,25 @@ const SYS='Сен «AI математик» көмекшісің: 5–8 сыны
 function weakTxt(){const w=Object.entries(sc.tp||{}).filter(([k,v])=>v[1]>=2&&v[0]/v[1]<.6).map(([k])=>TN[k]||k);return w.length?'\nОқушының әлсіз тақырыптары: '+w.join(', ')+'.':''}
 function drawChat(){$('#aiChips').innerHTML=CH.map((c,i)=>`<button onclick='aiSend(CH[${i}])'>${c}</button>`).join('');const c=$('#aiChat');c.innerHTML='';if(!chat.length)c.innerHTML='<p class="mu">Сұрағыңды жаз немесе жоғарыдағы сұрақтың бірін таңда.</p>';chat.forEach(m=>{const d=document.createElement('div');d.className='card';d.style.margin='6px 0';d.style.whiteSpace='pre-wrap';d.textContent=(m.role==='user'?'Мен: ':'AI: ')+m.content;c.appendChild(d)})}
 function askAI(t){show('ai');aiSend(t)}
-async function aiSend(t){t=(t||$('#aiIn').value).trim();if(!t)return;$('#aiIn').value='';chat.push({role:'user',content:t});chat.push({role:'assistant',content:'Ойланып жатырмын...'});drawChat();
- let r=localAI(t);
- try{if(typeof claude!=='undefined'){sm=sm||await claude.use('sample');if(sm){const h=chat.slice(-9,-1).map(m=>(m.role==='user'?'Оқушы: ':'Көмекші: ')+m.content).join('\n');const x=await sm(SYS+weakTxt()+'\n\nСұхбат:\n'+h+'\nКөмекші:',{cache:false,modelTier:'quick'});r=x.text}}}catch(e){r=localAI(t)}
- chat[chat.length-1].content=r;drawChat()}
+async function aiSend(t){
+ t=(t||$('#aiIn').value).trim();if(!t)return;
+ $('#aiIn').value='';
+ chat.push({role:'user',content:t});
+ chat.push({role:'assistant',content:'Ойланып жатырмын...'});
+ drawChat();
+ let r;
+ try{
+  if(typeof window.areaLabAskGemini!=='function')throw new Error('Firebase AI Logic SDK әлі жүктелмеді.');
+  const h=chat.slice(-9,-1).map(m=>(m.role==='user'?'Оқушы: ':'Көмекші: ')+m.content).join('\n');
+  r=await window.areaLabAskGemini(SYS+weakTxt()+'\n\nСұхбат:\n'+h+'\nКөмекші:');
+  if(!r||!r.trim())throw new Error('Gemini бос жауап қайтарды.');
+ }catch(e){
+  console.error('AreaLab Gemini қатесі:',e);
+  r=localAI(t);
+ }
+ chat[chat.length-1].content=r;
+ drawChat();
+}
 
 /* ---- Classes (cloud) ---- */
 let db=null,us=null,uid=null,isT=false,foc='',ptm;
@@ -887,10 +902,9 @@ let motDay=dayNo();setInterval(()=>{if(dayNo()!==motDay){motDay=dayNo();if(isStu
 
 initCloud();$('#aiIn').onkeydown=e=>{if(e.key==='Enter')aiSend()};
 </script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-check-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.5.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.5.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore-compat.js"></script>
 <script>
 /* ===== Бұлттағы аккаунттар, мұғалім мен оқушы байланысы (Firebase) =====
    FIREBASE_CONFIG: Firebase Console → Project settings → Your apps
@@ -1084,15 +1098,7 @@ function fbInit(){
  fbClassBind();
  setMode('in');lock(true);
  if(!fbReady){$('#aErr').textContent=typeof firebase==='undefined'?'Firebase жүктелмеді. Сайтты өзінің нақты сілтемесінен аш (GitHub Pages), Claude-тағы алдын ала көрудің ішінде жұмыс істемейді.':'Сайт әлі бапталмаған: кодтағы FIREBASE_CONFIG толтырылуы керек.';return}
- firebase.initializeApp(FIREBASE_CONFIG);
- // Firebase App Check — reCAPTCHA Enterprise (ашық Site key)
- try{
-  firebase.appCheck().activate(
-   new firebase.appCheck.ReCaptchaEnterpriseProvider('6Le370guAAAAADJY_7apsNty_3ouzDWS-MzsqKHE'),
-   true
-  );
- }catch(e){console.error('Firebase App Check іске қосылмады:',e)}
- fbA=firebase.auth();fbS=firebase.firestore();
+ firebase.initializeApp(FIREBASE_CONFIG);fbA=firebase.auth();fbS=firebase.firestore();
  fbLoadTeachers();
  fbA.onAuthStateChanged(async u=>{if(u){if(fbBusy||me===u.uid)return;await fbEnter(u)}else fbCleanup()})}
 
@@ -1175,4 +1181,44 @@ function printDiag(mode){
 
 fbInit();
 </script>
+
+<script type="module">
+/* Firebase AI Logic + App Check (Gemini Developer API) */
+import { getApp } from 'https://www.gstatic.com/firebasejs/12.5.0/firebase-app.js';
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'https://www.gstatic.com/firebasejs/12.5.0/firebase-app-check.js';
+import { getAI, getGenerativeModel, GoogleAIBackend } from 'https://www.gstatic.com/firebasejs/12.5.0/firebase-ai.js';
+
+try {
+  // Firebase compat app жоғарыдағы скриптте жасалады; осы модуль сол default app-ты қолданады.
+  const app = getApp();
+
+  // localhost-та әзірлеу кезінде App Check debug token жасалады.
+  // Өндірістік доменде тіркелген reCAPTCHA Enterprise provider қолданылады.
+  if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+    self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+  }
+  initializeAppCheck(app, {
+    provider: new ReCaptchaEnterpriseProvider('6Le370guAAAAADJY_7apsNty_3ouzDWS-MzsqKHE'),
+    isTokenAutoRefreshEnabled: true
+  });
+
+  const ai = getAI(app, { backend: new GoogleAIBackend() });
+  const model = getGenerativeModel(ai, {
+    model: 'gemini-3.8-flash',
+    generationConfig: { temperature: 0.45, maxOutputTokens: 512 }
+  });
+
+  window.areaLabAskGemini = async (prompt) => {
+    const result = await model.generateContent(prompt);
+    return result.response.text();
+  };
+  window.areaLabGeminiReady = true;
+  console.info('AreaLab: Firebase AI Logic дайын.');
+} catch (error) {
+  window.areaLabGeminiReady = false;
+  window.areaLabGeminiError = error;
+  console.error('AreaLab Firebase AI Logic инициализация қатесі:', error);
+}
+</script>
+
 </body></html>
