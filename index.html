@@ -888,6 +888,7 @@ let motDay=dayNo();setInterval(()=>{if(dayNo()!==motDay){motDay=dayNo();if(isStu
 initCloud();$('#aiIn').onkeydown=e=>{if(e.key==='Enter')aiSend()};
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-check-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script>
@@ -1083,7 +1084,15 @@ function fbInit(){
  fbClassBind();
  setMode('in');lock(true);
  if(!fbReady){$('#aErr').textContent=typeof firebase==='undefined'?'Firebase жүктелмеді. Сайтты өзінің нақты сілтемесінен аш (GitHub Pages), Claude-тағы алдын ала көрудің ішінде жұмыс істемейді.':'Сайт әлі бапталмаған: кодтағы FIREBASE_CONFIG толтырылуы керек.';return}
- firebase.initializeApp(FIREBASE_CONFIG);fbA=firebase.auth();fbS=firebase.firestore();
+ firebase.initializeApp(FIREBASE_CONFIG);
+ // Firebase App Check — reCAPTCHA Enterprise (ашық Site key)
+ try{
+  firebase.appCheck().activate(
+   new firebase.appCheck.ReCaptchaEnterpriseProvider('6Le370guAAAAADJY_7apsNty_3ouzDWS-MzsqKHE'),
+   true
+  );
+ }catch(e){console.error('Firebase App Check іске қосылмады:',e)}
+ fbA=firebase.auth();fbS=firebase.firestore();
  fbLoadTeachers();
  fbA.onAuthStateChanged(async u=>{if(u){if(fbBusy||me===u.uid)return;await fbEnter(u)}else fbCleanup()})}
 
