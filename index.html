@@ -1188,13 +1188,13 @@ fbInit();
 
 <script type="module">
 /* Firebase AI Logic + App Check (Gemini Developer API) */
-import { getApp } from 'https://www.gstatic.com/firebasejs/12.5.0/firebase-app.js';
+import { initializeApp, getApp, getApps } from 'https://www.gstatic.com/firebasejs/12.5.0/firebase-app.js';
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'https://www.gstatic.com/firebasejs/12.5.0/firebase-app-check.js';
 import { getAI, getGenerativeModel, GoogleAIBackend } from 'https://www.gstatic.com/firebasejs/12.5.0/firebase-ai.js';
 
 try {
-  // Firebase compat app жоғарыдағы скриптте жасалады; осы модуль сол default app-ты қолданады.
-  const app = getApp();
+  // Модульдік SDK жоғарыдағы compat app-ты көрмейді, сондықтан өз app-ын жасайды.
+  const app = getApps().length ? getApp() : initializeApp(FIREBASE_CONFIG);
 
   // localhost-та әзірлеу кезінде App Check debug token жасалады.
   // Өндірістік доменде тіркелген reCAPTCHA Enterprise provider қолданылады.
@@ -1209,7 +1209,7 @@ try {
   const ai = getAI(app, { backend: new GoogleAIBackend() });
   const model = getGenerativeModel(ai, {
     model: 'gemini-3.8-flash', // Firebase AI Logic қолдайтын тұрақты модель
-    generationConfig: { temperature: 0.45, maxOutputTokens: 512 }
+    generationConfig: { temperature: 0.45, maxOutputTokens: 2048 }
   });
 
   window.areaLabAskGemini = async (prompt) => {
