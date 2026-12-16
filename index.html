@@ -391,12 +391,11 @@ async function aiSend(t){
    throw new Error('Firebase AI Logic SDK іске қосылмады.'+(initErr?(initErr.code?(' Код: '+initErr.code+'. '):' ')+(initErr.message||String(initErr)) : ' Модуль жүктелмеген немесе инициализация аяқталмаған.'));
   }
   const h=chat.slice(-9,-1).map(m=>(m.role==='user'?'Оқушы: ':'Көмекші: ')+m.content).join('\n');
-  r=await window.areaLabAskGemini(SYS+weakTxt()+'\n\nСұхбат:\n'+h+'\nКөмекші:');
+  r=await Promise.race([window.areaLabAskGemini(SYS+weakTxt()+'\n\nСұхбат:\n'+h+'\nКөмекші:'),new Promise((_,no)=>setTimeout(()=>no(new Error('30 секундта жауап келмеді. App Check / reCAPTCHA баптауын тексер.')),30000))]);
   if(!r||!r.trim())throw new Error('Gemini бос жауап қайтарды.');
  }catch(e){
   console.error('AreaLab Gemini қатесі:',e);
-  const detail=[e&&e.code,e&&e.message?e.message:String(e)].filter(Boolean).join(' — ').slice(0,500);
-  r='(Қарапайым көмекші · Gemini қатесі: '+detail+')\n\n'+localAI(t);
+  r='Көмекші қазір бос емес, сәлден соң қайта сұра.\n\n'+localAI(t);
  }
  chat[chat.length-1].content=r;
  drawChat();
